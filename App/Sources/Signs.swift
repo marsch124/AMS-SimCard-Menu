@@ -69,6 +69,85 @@ struct SignSwatch: View {
                 Circle().stroke(Palette.places.ink(scheme), lineWidth: 1.6).frame(width: 15, height: 15)
                 Circle().fill(Palette.places.ink(scheme)).frame(width: 6, height: 6)
             }
+        case .guideNumber: GuideNumber(n: 1)
         }
+    }
+}
+
+/// 0.4: the numbered circle on a picture in How it works, and before its line.
+/// Black by day and white by night, with a thin ring, so it shows on any colour of a picture.
+struct GuideNumber: View {
+    let n: Int
+    var size: CGFloat = 17
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let dark = scheme == .dark
+        Text(String(n))
+            .font(.system(size: size * 0.62, weight: .bold, design: .rounded))
+            .foregroundStyle(dark ? Color.black : Color.white)
+            .frame(width: size, height: size)
+            .background(Circle().fill(dark ? Color.white : Color(white: 0.12)))
+            .overlay(Circle().stroke(dark ? Color.black.opacity(0.55) : Color.white, lineWidth: 1.5))
+    }
+}
+
+/// 0.4: a picture of the real screen in How it works (made by Tools/guide-pictures.py with invented values),
+/// by day or by night, with its numbered circles.
+struct GuidePicture: View {
+    let name: String
+    let marks: [GuideMark]
+    /// The widest a picture may be on the page.
+    var widest: CGFloat = 418
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        if let image = NSImage(named: "guide-\(name)-\(scheme == .dark ? "night" : "day")"),
+           let rep = image.representations.first, rep.pixelsWide > 0 {
+            // The pictures are drawn at 2 pixels a point.
+            let natural = CGSize(width: CGFloat(rep.pixelsWide) / 2, height: CGFloat(rep.pixelsHigh) / 2)
+            let inset: CGFloat = marks.isEmpty ? 0 : 10
+            let width = min(natural.width, widest - inset)
+            let scale = width / natural.width
+            let height = natural.height * scale
+            let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+            Image(nsImage: image).resizable().interpolation(.high)
+                .frame(width: width, height: height)
+                .clipShape(shape)
+                .overlay(shape.stroke(Color.secondary.opacity(0.35), lineWidth: 0.5))
+                .overlay(alignment: .topLeading) {
+                    ZStack(alignment: .topLeading) {
+                        ForEach(marks, id: \.n) { mark in
+                            GuideNumber(n: mark.n).position(x: mark.x * scale, y: mark.y * scale)
+                        }
+                    }
+                    .frame(width: width, height: height, alignment: .topLeading)
+                }
+                .padding(.leading, inset)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Picture of \(name)")
+                .accessibilityIdentifier("guidePicture-\(name)")
+        }
+    }
+}
+
+/// 0.4: the four looks of the SIM card in the menu bar, drawn, each with its word.
+struct GuideMenuBarMarks: View {
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        HStack(spacing: 18) {
+            ForEach([(SignKind.simBlue, "All fine"), (.simAmber, "Needs you"), (.simGrey, "No internet"), (.simCharging, "Charging")],
+                    id: \.1) { kind, word in
+                VStack(spacing: 3) {
+                    SignSwatch(kind: kind).frame(width: 24, height: 20)
+                    Text(word).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        }
+        .padding(.horizontal, 14).padding(.vertical, 6)
+        .background(scheme == .dark ? Color(white: 0.22) : Color(white: 0.9), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("guideMenuBarMarks")
     }
 }

@@ -7,55 +7,95 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		02B4AC4FD5AA04A7AA01BB06 /* guide-bestspot-day.png in Resources */ = {isa = PBXBuildFile; fileRef = 893820C209BE3587452FD130 /* guide-bestspot-day.png */; };
 		1695D6F4F2ABEA16E97EED28 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B79694336F534DC8375ECC7 /* SettingsView.swift */; };
+		273A2240827A366FE2811078 /* guide-newsim-day.png in Resources */ = {isa = PBXBuildFile; fileRef = F5E1764DCD2F566CFED33BB6 /* guide-newsim-day.png */; };
+		2F1392446DC644485F336635 /* guide-devices-day.png in Resources */ = {isa = PBXBuildFile; fileRef = 451AC70D9BE7749C9142BB9A /* guide-devices-day.png */; };
 		35418BDA23E1994DBFA792BC /* DevicesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB6E352593888F20E350A2B3 /* DevicesView.swift */; };
 		38A2E3D99A1C1631F12EDAEC /* Diary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A54A3CB20DEA9A51940D04A /* Diary.swift */; };
+		39C1902A48D5358115A789A7 /* guide-newcard-night.png in Resources */ = {isa = PBXBuildFile; fileRef = 2A34464707DEAD29715DBD01 /* guide-newcard-night.png */; };
+		39F647875074F1E44C05C22D /* guide-datacard-night.png in Resources */ = {isa = PBXBuildFile; fileRef = D360556D87DFBA626C65987B /* guide-datacard-night.png */; };
 		3B940ACAADDD28DCD52F4A13 /* ModemClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C87EC161236865573FD2BF0 /* ModemClient.swift */; };
+		3E464FBAB75CCF526DE4A274 /* guide-map-day.png in Resources */ = {isa = PBXBuildFile; fileRef = 6EF30BE1ABC41A0C5E0BAC4D /* guide-map-day.png */; };
+		5C7ABA9C7F3E707E9BD31A3E /* guide-needsyou-night.png in Resources */ = {isa = PBXBuildFile; fileRef = F2700B79FC908D0DF5F956F6 /* guide-needsyou-night.png */; };
+		65F00B203999D40929630D4F /* guide-datacard-day.png in Resources */ = {isa = PBXBuildFile; fileRef = FA56CB872BB297DD651EA4C9 /* guide-datacard-day.png */; };
+		691015843B4F40EF7F550FFD /* guide-messages-night.png in Resources */ = {isa = PBXBuildFile; fileRef = 0DB6169CB360053B569ECA99 /* guide-messages-night.png */; };
+		6EE008B35F4FD60818B34A6C /* guide-panel-day.png in Resources */ = {isa = PBXBuildFile; fileRef = 3878BE299CAEAF49B6CD88D2 /* guide-panel-day.png */; };
+		7D1094DD832B54145989A9C9 /* guide-newcard-day.png in Resources */ = {isa = PBXBuildFile; fileRef = 50A11888BD1D56F684371803 /* guide-newcard-day.png */; };
+		7EAC33A0693C90D71F14E9A0 /* guide-map-night.png in Resources */ = {isa = PBXBuildFile; fileRef = 13F85E8EF2AF97D1A81CA2A8 /* guide-map-night.png */; };
 		7F17D6A61374C5B400EC7977 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8B623CA05CE52270CF10FD3 /* AppModel.swift */; };
+		8D13CB7791EA14A9128EB217 /* guide-panel-night.png in Resources */ = {isa = PBXBuildFile; fileRef = AC73B2E272A45140CE15B425 /* guide-panel-night.png */; };
 		8E6B8B1CFB7AA528B6719820 /* Icons.swift in Sources */ = {isa = PBXBuildFile; fileRef = A27F46330D186C4FA8B266E1 /* Icons.swift */; };
 		954700C6C2D22D35B022A7C8 /* BestSpotView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09FE8FEA5903660C01D50B43 /* BestSpotView.swift */; };
+		971AC31E0E49E916D0530451 /* guide-newsim-night.png in Resources */ = {isa = PBXBuildFile; fileRef = C609AA5A57C05551F5BB250C /* guide-newsim-night.png */; };
+		998BF2F32E5C9C64CA63E55A /* guide-needsyou-day.png in Resources */ = {isa = PBXBuildFile; fileRef = 66064D2F81CB6D375EEEAAA3 /* guide-needsyou-day.png */; };
 		A1BA8EF27DD397D94C64FDF4 /* MessagesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20C6D67BCC14B9EF83B31541 /* MessagesView.swift */; };
 		A6153410F4FC97E15C2E47DC /* Keeper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8082B97D53A518842C8F9FA0 /* Keeper.swift */; };
 		A6E3F92CAB27D807C87CF5A7 /* WindowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 532D359C00B2273E66D21406 /* WindowView.swift */; };
 		AAD8E0C59753A447E26EA877 /* Signs.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCC900D0C2BEBA985A05A8B7 /* Signs.swift */; };
+		AAE2C6AF2FEF9349795F50AF /* guide-messages-day.png in Resources */ = {isa = PBXBuildFile; fileRef = 0FFAFB62118626D9E869AFFF /* guide-messages-day.png */; };
 		B9E95E1E4424E3E499E54DB2 /* PanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6F31C391717B410BFB1793A /* PanelView.swift */; };
 		C0828A25C66F36E2EA9A04A3 /* NewCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0E672D949646A928D2BF502 /* NewCardView.swift */; };
+		C17FB52D2A98458C877CD994 /* guide-graphs-night.png in Resources */ = {isa = PBXBuildFile; fileRef = 2771F138A80B82A985939951 /* guide-graphs-night.png */; };
 		CA3E19E6533F6B1836405049 /* StatusItemController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DAFF624B8E139B52248B586 /* StatusItemController.swift */; };
 		CD037C28FFE9C3558ED59DB9 /* SimCardCore in Frameworks */ = {isa = PBXBuildFile; productRef = 20498A800EF0DC6BDE5A0DD2 /* SimCardCore */; };
 		CEDAAEFA70C07696FE506038 /* Guide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5604ABBEA6BD14C67E63226B /* Guide.swift */; };
 		D300ADF6A714544E4A1BCCFA /* AMSIcons in Frameworks */ = {isa = PBXBuildFile; productRef = 84DED9878C4A9E4660ACA1CB /* AMSIcons */; };
 		D3E2997D5CF1D15BA2D0DF37 /* GraphsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51C83F3CABD528143DA94C28 /* GraphsView.swift */; };
 		D7FF307545A764C805E6B8A9 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8030715C0AB989B2106DDA4 /* AppDelegate.swift */; };
+		D8BF781ED5C65EB214771465 /* guide-bestspot-night.png in Resources */ = {isa = PBXBuildFile; fileRef = FB5429B8D99B99A352B717CE /* guide-bestspot-night.png */; };
 		E6B6787AA1600172C10626E0 /* BalanceCodeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28E133EFB2AAEEF1B7ACE8BF /* BalanceCodeView.swift */; };
 		E986F4B1F2C53B7B9C0D72AA /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 548C42EA6153BD18AD05CB53 /* AppIcon.icon */; };
 		F06703FA081086746FABA275 /* PlacesMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46112D7D815A38C936539A8B /* PlacesMapView.swift */; };
 		F0FF560FA264282088540B05 /* UsageChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5954758C949CE39C70C6EAF /* UsageChart.swift */; };
+		F9A418F4E3ED9645D1679303 /* guide-graphs-day.png in Resources */ = {isa = PBXBuildFile; fileRef = 33063D64CDC60F332F5B1C60 /* guide-graphs-day.png */; };
+		FC57CD71B1308119EB41D166 /* guide-devices-night.png in Resources */ = {isa = PBXBuildFile; fileRef = A161C4C2D07B67E995B8471D /* guide-devices-night.png */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		09FE8FEA5903660C01D50B43 /* BestSpotView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BestSpotView.swift; sourceTree = "<group>"; };
+		0DB6169CB360053B569ECA99 /* guide-messages-night.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "guide-messages-night.png"; sourceTree = "<group>"; };
+		0FFAFB62118626D9E869AFFF /* guide-messages-day.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "guide-messages-day.png"; sourceTree = "<group>"; };
+		13F85E8EF2AF97D1A81CA2A8 /* guide-map-night.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "guide-map-night.png"; sourceTree = "<group>"; };
 		19B46BED98A81BC7B27509E0 /* Core */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Core; path = Core; sourceTree = SOURCE_ROOT; };
 		20C6D67BCC14B9EF83B31541 /* MessagesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessagesView.swift; sourceTree = "<group>"; };
+		2771F138A80B82A985939951 /* guide-graphs-night.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "guide-graphs-night.png"; sourceTree = "<group>"; };
 		28E133EFB2AAEEF1B7ACE8BF /* BalanceCodeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BalanceCodeView.swift; sourceTree = "<group>"; };
+		2A34464707DEAD29715DBD01 /* guide-newcard-night.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "guide-newcard-night.png"; sourceTree = "<group>"; };
+		33063D64CDC60F332F5B1C60 /* guide-graphs-day.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "guide-graphs-day.png"; sourceTree = "<group>"; };
+		3878BE299CAEAF49B6CD88D2 /* guide-panel-day.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "guide-panel-day.png"; sourceTree = "<group>"; };
 		3C87EC161236865573FD2BF0 /* ModemClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModemClient.swift; sourceTree = "<group>"; };
+		451AC70D9BE7749C9142BB9A /* guide-devices-day.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "guide-devices-day.png"; sourceTree = "<group>"; };
 		46112D7D815A38C936539A8B /* PlacesMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlacesMapView.swift; sourceTree = "<group>"; };
 		4A54A3CB20DEA9A51940D04A /* Diary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Diary.swift; sourceTree = "<group>"; };
 		4DAFF624B8E139B52248B586 /* StatusItemController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusItemController.swift; sourceTree = "<group>"; };
+		50A11888BD1D56F684371803 /* guide-newcard-day.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "guide-newcard-day.png"; sourceTree = "<group>"; };
 		51C83F3CABD528143DA94C28 /* GraphsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GraphsView.swift; sourceTree = "<group>"; };
 		532D359C00B2273E66D21406 /* WindowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowView.swift; sourceTree = "<group>"; };
 		548C42EA6153BD18AD05CB53 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		5604ABBEA6BD14C67E63226B /* Guide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Guide.swift; sourceTree = "<group>"; };
+		66064D2F81CB6D375EEEAAA3 /* guide-needsyou-day.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "guide-needsyou-day.png"; sourceTree = "<group>"; };
+		6EF30BE1ABC41A0C5E0BAC4D /* guide-map-day.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "guide-map-day.png"; sourceTree = "<group>"; };
 		8082B97D53A518842C8F9FA0 /* Keeper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keeper.swift; sourceTree = "<group>"; };
+		893820C209BE3587452FD130 /* guide-bestspot-day.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "guide-bestspot-day.png"; sourceTree = "<group>"; };
 		9B79694336F534DC8375ECC7 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		A0E672D949646A928D2BF502 /* NewCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewCardView.swift; sourceTree = "<group>"; };
+		A161C4C2D07B67E995B8471D /* guide-devices-night.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "guide-devices-night.png"; sourceTree = "<group>"; };
 		A27F46330D186C4FA8B266E1 /* Icons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Icons.swift; sourceTree = "<group>"; };
 		A6F31C391717B410BFB1793A /* PanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelView.swift; sourceTree = "<group>"; };
+		AC73B2E272A45140CE15B425 /* guide-panel-night.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "guide-panel-night.png"; sourceTree = "<group>"; };
 		B5954758C949CE39C70C6EAF /* UsageChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageChart.swift; sourceTree = "<group>"; };
 		BB62CEFBECBD63B01B17302C /* AMSSimCardMenu.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AMSSimCardMenu.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BB6E352593888F20E350A2B3 /* DevicesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevicesView.swift; sourceTree = "<group>"; };
 		BCC900D0C2BEBA985A05A8B7 /* Signs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Signs.swift; sourceTree = "<group>"; };
+		C609AA5A57C05551F5BB250C /* guide-newsim-night.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "guide-newsim-night.png"; sourceTree = "<group>"; };
 		C8B623CA05CE52270CF10FD3 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		D360556D87DFBA626C65987B /* guide-datacard-night.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "guide-datacard-night.png"; sourceTree = "<group>"; };
 		E8030715C0AB989B2106DDA4 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		F2700B79FC908D0DF5F956F6 /* guide-needsyou-night.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "guide-needsyou-night.png"; sourceTree = "<group>"; };
+		F5E1764DCD2F566CFED33BB6 /* guide-newsim-day.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "guide-newsim-day.png"; sourceTree = "<group>"; };
+		FA56CB872BB297DD651EA4C9 /* guide-datacard-day.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "guide-datacard-day.png"; sourceTree = "<group>"; };
+		FB5429B8D99B99A352B717CE /* guide-bestspot-night.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "guide-bestspot-night.png"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -71,6 +111,33 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		0104482C8A0F9A17F8950800 /* Guide */ = {
+			isa = PBXGroup;
+			children = (
+				893820C209BE3587452FD130 /* guide-bestspot-day.png */,
+				FB5429B8D99B99A352B717CE /* guide-bestspot-night.png */,
+				FA56CB872BB297DD651EA4C9 /* guide-datacard-day.png */,
+				D360556D87DFBA626C65987B /* guide-datacard-night.png */,
+				451AC70D9BE7749C9142BB9A /* guide-devices-day.png */,
+				A161C4C2D07B67E995B8471D /* guide-devices-night.png */,
+				33063D64CDC60F332F5B1C60 /* guide-graphs-day.png */,
+				2771F138A80B82A985939951 /* guide-graphs-night.png */,
+				6EF30BE1ABC41A0C5E0BAC4D /* guide-map-day.png */,
+				13F85E8EF2AF97D1A81CA2A8 /* guide-map-night.png */,
+				0FFAFB62118626D9E869AFFF /* guide-messages-day.png */,
+				0DB6169CB360053B569ECA99 /* guide-messages-night.png */,
+				66064D2F81CB6D375EEEAAA3 /* guide-needsyou-day.png */,
+				F2700B79FC908D0DF5F956F6 /* guide-needsyou-night.png */,
+				50A11888BD1D56F684371803 /* guide-newcard-day.png */,
+				2A34464707DEAD29715DBD01 /* guide-newcard-night.png */,
+				F5E1764DCD2F566CFED33BB6 /* guide-newsim-day.png */,
+				C609AA5A57C05551F5BB250C /* guide-newsim-night.png */,
+				3878BE299CAEAF49B6CD88D2 /* guide-panel-day.png */,
+				AC73B2E272A45140CE15B425 /* guide-panel-night.png */,
+			);
+			path = Guide;
+			sourceTree = "<group>";
+		};
 		3ABD1E9BDC5D63BDFAEEB8CB /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -83,6 +150,7 @@
 			isa = PBXGroup;
 			children = (
 				548C42EA6153BD18AD05CB53 /* AppIcon.icon */,
+				0104482C8A0F9A17F8950800 /* Guide */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -216,6 +284,26 @@
 			buildActionMask = 2147483647;
 			files = (
 				E986F4B1F2C53B7B9C0D72AA /* AppIcon.icon in Resources */,
+				02B4AC4FD5AA04A7AA01BB06 /* guide-bestspot-day.png in Resources */,
+				D8BF781ED5C65EB214771465 /* guide-bestspot-night.png in Resources */,
+				65F00B203999D40929630D4F /* guide-datacard-day.png in Resources */,
+				39F647875074F1E44C05C22D /* guide-datacard-night.png in Resources */,
+				2F1392446DC644485F336635 /* guide-devices-day.png in Resources */,
+				FC57CD71B1308119EB41D166 /* guide-devices-night.png in Resources */,
+				F9A418F4E3ED9645D1679303 /* guide-graphs-day.png in Resources */,
+				C17FB52D2A98458C877CD994 /* guide-graphs-night.png in Resources */,
+				3E464FBAB75CCF526DE4A274 /* guide-map-day.png in Resources */,
+				7EAC33A0693C90D71F14E9A0 /* guide-map-night.png in Resources */,
+				AAE2C6AF2FEF9349795F50AF /* guide-messages-day.png in Resources */,
+				691015843B4F40EF7F550FFD /* guide-messages-night.png in Resources */,
+				998BF2F32E5C9C64CA63E55A /* guide-needsyou-day.png in Resources */,
+				5C7ABA9C7F3E707E9BD31A3E /* guide-needsyou-night.png in Resources */,
+				7D1094DD832B54145989A9C9 /* guide-newcard-day.png in Resources */,
+				39C1902A48D5358115A789A7 /* guide-newcard-night.png in Resources */,
+				273A2240827A366FE2811078 /* guide-newsim-day.png in Resources */,
+				971AC31E0E49E916D0530451 /* guide-newsim-night.png in Resources */,
+				6EE008B35F4FD60818B34A6C /* guide-panel-day.png in Resources */,
+				8D13CB7791EA14A9128EB217 /* guide-panel-night.png in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -259,7 +347,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				DEVELOPMENT_TEAM = D24ENP83QQ;
 				ENABLE_HARDENED_RUNTIME = NO;
 				INFOPLIST_FILE = App/Config/Info.plist;
@@ -267,7 +355,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.3;
+				MARKETING_VERSION = 0.4;
 				PRODUCT_BUNDLE_IDENTIFIER = com.schabbauer.AMSSimCardMenu;
 				PRODUCT_NAME = "AMS SimCard Menu";
 				SDKROOT = macosx;
@@ -401,7 +489,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				DEVELOPMENT_TEAM = D24ENP83QQ;
 				ENABLE_HARDENED_RUNTIME = NO;
 				INFOPLIST_FILE = App/Config/Info.plist;
@@ -409,7 +497,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.3;
+				MARKETING_VERSION = 0.4;
 				PRODUCT_BUNDLE_IDENTIFIER = com.schabbauer.AMSSimCardMenu;
 				PRODUCT_NAME = "AMS SimCard Menu";
 				SDKROOT = macosx;

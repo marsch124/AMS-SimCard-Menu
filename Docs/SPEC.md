@@ -1,4 +1,4 @@
-# AMS SimCard Menu 0.3 (build 6, 27 Nov 2026) - Specification
+# AMS SimCard Menu 0.4 (build 7, 27 Nov 2026) - Specification
 
 ## Purpose
 
@@ -57,18 +57,19 @@ While the panel or the SimCard window is open the app reads every 5 seconds; oth
 
 ## The SimCard window
 
-660 by 580 points. A strip of six drawn buttons (the page in use is in full colour, the others pale), a page under it, and at the bottom a line (what the app is doing, or the problem), a "Settings" button (pale, gear) and a "Done" button (full blue; Escape). No title in the window's title bar. Opening it from the panel sets the page; Messages shows the unread count in its button.
+660 by 580 points. A strip of seven drawn buttons (the page in use is in full colour, the others pale), a page under it, and at the bottom a line (what the app is doing, or the problem), a "Settings" button (pale, gear) and a "Done" button (full blue; Escape). No title in the window's title bar. Opening it from the panel sets the page; Messages shows the unread count in its button.
 
 ### Graphs (blue strip button)
 
-Four cards, each with a coloured heading with the figure beside it. Resting the pointer on a graph shows the reading at that point in the heading.
+Five cards (the Data per hour card since 0.2, see "Hours"), each with a coloured heading with the figure beside it. Resting the pointer on a graph shows the reading at that point in the heading.
 
-- Data used (blue): heading "Data used · 58.8 GB of 100 GB". One slim bar per day of the package; today's bar in full colour, past days paler, days to come as small pale stubs; a dashed line at an even share of the package for one day (size ÷ days), labelled "3.6 GB a day"; the day numbers 1, 7, 14, 21, 28 under it. Bars grow from the day's counted bytes (the first day: counted minus what the counter already held when the package began, plus "Already used").
+- Data used (blue): heading "Data used · 58.8 GB of 100 GB". One slim bar per day of the package; today's bar in full colour, past days paler, days to come as small pale stubs; a dashed line at an even share of the package for one day (size ÷ days), labelled "3.6 GB a day"; the day numbers 1, 7, 14, 21, 28 under it; the pointer on a bar shows that day and its data. When today has used more than a day may use (see "Today"), today's bar is amber and the heading says how much was used today and what a day may use. Bars grow from the day's counted bytes (the first day: counted minus what the counter already held when the package began, plus "Already used").
+- Data per hour (blue): one slim bar per hour for the last 24 hours, labels 00, 06, 12, 18; the current hour in full colour, the hours before paler; the pointer shows the hour and its data. Hours are counted from the update to 0.2 on; older hours show nothing.
 - Speed (pink): the last 15 minutes. Down: pink line, 1.6 wide, with a soft fill; up: a thin dark line. The top is rounded up to a round figure (100 kbit/s … 500 Mbit/s).
 - Signal (purple): the last 6 hours. Line of the 4G signal strength in dBm from -125 to -75; dashed levels "good, above -105" and "weak, below -115". Heading: network, bars, dBm and a word (strong from -90, good from -105, weak from -115, else very weak). When no dBm was read the card shows the bars as a step line (0 to 5). Under it: "Move the modem and watch this line: higher is better."
 - Battery (green): the last 24 hours, 0 to 100 %; stretches while charging get a pale green band with the word "charging".
 
-A stretch without readings longer than 120 seconds (the Mac slept or the app was off) is a gap: the line stops and, when the gap is 80 points wide or more, the words "no readings" stand there. Empty: "Readings appear here after a few minutes." The time figures under the graphs are hours and minutes.
+A stretch without readings longer than 120 seconds (the Mac slept or the app was off) is a gap: the line stops and, when the gap is 80 points wide or more, the words "no readings" stand there. Empty: "Readings appear here after a few minutes." The time figures under the graphs are hours and minutes. The app keeps a reading at most every 15 seconds and the last 24 hours only, on this Mac.
 
 ### Map (brown)
 
@@ -78,7 +79,7 @@ A stretch without readings longer than 120 seconds (the Mac slept or the app was
 
 ### Messages (indigo)
 
-Head card: "Text messages" and "none new" / "N new", and "Last read today 14:03" / "Reading…" / "Not read yet". Without a login: "Type the modem's password in Settings to read the messages." and "Open Settings". With a login: "Write a message" (opens the form: "To" with a number, "Text", Cancel, Send; the states "Sending…", "Sent", or the problem; "Type the number first." / "Type the text first.") and "Read again". Each message: the sender (or "Unknown sender"), the date, the text, an indigo "new" dot when unread (a message you wrote or drafted says "sent" or "draft"), and "Delete" which asks ("Delete this message? It cannot be brought back.", Cancel, Delete in red). Empty: "No text messages on this SIM card." The list is read from the modem's own message memory (`mem_store=1`), all kinds (received, sent, draft), newest first, up to 500; the app shows them as the modem lists them. It is read once a minute while logged in, and when the page opens.
+Head card: "Text messages" and "none new" / "N new", and "Last read today 14:03" / "Reading…" / "Not read yet". Without a login: "Type the modem's password in Settings to read the messages." and "Open Settings". With a login: "Write a message" (opens the form: "To" with a number, "Text", Cancel, Send; the states "Sending…", "Sent", or the problem; "Type the number first." / "Type the text first.") and "Read again". Each message: the sender (or "Unknown sender"), the date, the text, an indigo "new" dot when unread (a message you wrote or drafted says "sent" or "draft"), and "Delete" which asks ("Delete this message? It cannot be brought back.", Cancel, Delete in red). Empty: "No text messages on this SIM card." The list is read from the modem's own message memory (`mem_store=1`), all kinds (received, sent, draft), newest first, up to 500; the app shows them as the modem lists them (a long message that the modem cuts into parts is joined by the modem itself). Without the modem's password the page can neither read nor write messages. It is read once a minute while logged in, and when the page opens.
 
 ### Balance code (indigo)
 
@@ -87,7 +88,8 @@ A sentence: "A balance code is a short code such as *134# that you send to the o
 ### New card (blue)
 
 - Head card: "This SIM card", "Day 16 of 28" with "ends Fri 26 Mar", "Used 58.8 GB · Left 41.2 GB", "3.4 GB a day until then" (or "The package is used up"). When the days are over (red): "The 28 days are over", "ended Fri 26 Mar".
-- Four tiles: PACKAGE SIZE ("100 GB" or "No amount"), STARTED ON ("Fri 12 Mar", "Day 1"), DAYS LEFT (a number, "today is the last day" or "over"), USED SO FAR (data and "58 % of the package"). The tiles' colours only tell them apart (blue, olive, plum, slate); they mean nothing.
+- Under the head card, when the package was taken from one of Vodafone's texts: "Filled in from Vodafone's text of 12 Nov" and the plan's name, then up to four short lines of what the texts changed last (the app keeps 8, shows 4).
+- Four tiles: PACKAGE SIZE ("100 GB" or "No amount"), STARTED ON ("Fri 12 Mar", "Day 1"), DAYS LEFT (a number, "today is the last day" or "over"), USED SO FAR (data and "58 % of the package"). The tiles' colours only tell them apart (blue, olive, plum, slate); they mean nothing. A fifth tile, Price (mustard): what the card cost and what one GB costs; a card without a price says "Not known" with a small button "Type it"; a typed price is never replaced by the texts. Under it, the list "Past cards" (slate blue): first and last day, price and price a GB, the GB used of its size with a slim bar, the plan's name, and a small button "Price" to type or change the price; and, when at least one has a price, "Last 3 cards" (price a month, 30.4 days to a month, and price a GB).
 - "New card day, step by step": the six steps in `RefillFacts` (`App/Sources/Windows/NewCardView.swift`), numbered in blue circles joined by a line. Step 4 has the button "Open the modem's page" (opens `http://<modem address>` in the browser).
 - "Start new package…" (full blue, SIM mark) and "Change this package…" (pale). The form has "Package size" (GB; 0 = no amount, only count), "Valid for" (days, 1 to 366), "First day" (start only), "Already used" (GB; "Only when the card was in use before today."; for a start also "The count for the old card stays in the Graphs of past days."), Cancel (Escape) and Save. Errors: "Package size: type a number of GB, or 0." / "Valid for: type a whole number of days, 1 or more." / "Already used: type a number of GB, or 0." Commas count as points.
 - "If you want to try topping up after all": the five ways with their sources, the renewal sentence, "Open Balance code" and the honest closing sentence (all in `RefillFacts`).
@@ -98,19 +100,24 @@ Head card "Connected devices" with the count. Without a login: "Type the modem's
 
 ## Settings window
 
-460 by 580 points. Header: the tile, "AMS SimCard Menu", the version. Three tabs: "Settings", "How it works", "What's new" (the one in use in full colour). At the bottom of every tab: "Version 0.3 (6)", the pale "Quit AMS SimCard Menu" and the full blue "Done" (Escape).
+460 by 580 points. Header: the tile, "AMS SimCard Menu", the version. Three tabs: "Settings", "How it works", "What's new" (the one in use in full colour). At the bottom of every tab: "Version 0.4 (7)", the pale "Quit AMS SimCard Menu" and the full blue "Done" (Escape).
 
-Settings tab, top to bottom:
+Settings tab, top to bottom (since 0.4 "The package" is first; before, it was third, after "The modem" and "Changed the modem or the SIM card?"):
 
-- The modem: "Address" (default `192.168.188.1`), "Password" (a secure field; placeholder "kept in the keychain" once saved), "Save" (shows "Saved" for 2 seconds); a line: "No password typed yet." / "The modem did not accept this password. Type it again." / "The modem does not answer." / "Logged in to the modem." / "Not logged in yet." / "Logging in…"; the note about the keychain and the five-wrong-tries lock; "Forget the password" (red, pale) once one is saved.
-- The package: one line (size, days, "Day 16 of 28 · 3.4 GB a day") and "Change it under New card".
-- Notices: five switches (Modem battery low; Data nearly used, and used up; Mobile internet lost, and back; New text message; New card soon), all on at first, with the figures in a small line.
+- The package: one line (size, days, "Day 16 of 28 · 3.4 GB a day"; "No size set" without a size) and the button "Change it under New card", which closes Settings and opens the New card page.
+- The modem: "Address" (default `192.168.188.1`) with "Find the modem" beside it (see "By hand, in Settings" under 0.3: it says "Found at 192.168.0.1" or "No modem found"); "Password" (a secure field; placeholder "kept in the keychain" once saved) with "Save" (shows "Saved" for 2 seconds); a line: "No password typed yet." / "The modem did not accept this password. Type it again." / "The modem does not answer." / "Logged in to the modem." / "Not logged in yet." / "Logging in…"; the note about the keychain and the five-wrong-tries lock; "Forget the password" (red, pale) once one is saved.
+- Changed the modem or the SIM card?: two buttons, "New SIM card…" and "New modem…" (each asks "Are you sure?").
+- Notices: seven switches (Modem battery low; Data nearly used, and used up; Mobile internet lost, and back; New text message; New card soon; Much data today; Your week on Sunday evening), all on at first, with the figures in a small line.
 - Reconnect by itself: "Reconnect when the internet drops" (on at first), with the figures.
+- When the modem hangs: "Restart the modem when it hangs" (off at first).
+- PARAGON: "New card day as a task" (on at first; the data blue).
 - Places: "Note places" (off at first), the Mac's Location state in words.
-- The SIM card's network (only when logged in): "Allow roaming (using the card outside its own country)"; "Network" with "Automatic", "4G only", "3G only" (the full-colour one is the modem's choice now). Both are the modem's own settings, read when Settings opens.
-- Open at login (off at first): puts the app in the Mac's login list and writes the keeper's start order; off removes both.
+- The SIM card's network (only when logged in): "Allow roaming (using the card outside its own country)"; "Network" with "Automatic", "4G only", "3G only" (the full-colour one is the modem's choice now; changing it takes the internet away for a few seconds). Both are the modem's own settings, read when Settings opens.
+- Open at login (off at first): puts the app in the Mac's login list and writes the keeper's start order; off removes both. While it is on, the keeper also opens the app again after an unexpected stop, not after Quit.
 
-How it works: a guide to the whole app (text in `App/Sources/Guide.swift`) with the section "Signs in this app". What's new: every version, newest first.
+Only one copy of the app runs: the copy that started first stays, and opening the app again opens that copy's panel.
+
+How it works tab (rebuilt in 0.4, see the 0.4 section): 17 parts, each with a picture of the real screen and 3 to 7 short one-sentence lines, then "Signs in this app". The long detail is in this specification, not in the app. What's new: every version, newest first.
 
 ## Rules and their figures (Core, `Core/Sources/SimCardCore`)
 
@@ -119,6 +126,7 @@ How it works: a guide to the whole app (text in `App/Sources/Guide.swift`) with 
 - The app follows the modem's own running count: `monthly_rx_bytes + monthly_tx_bytes` ("month", survives a modem restart); when the modem gives none, the count of the current connection `realtime_rx_bytes + realtime_tx_bytes` ("session"). The count followed is remembered; when it changes kind, counting starts again from the next reading.
 - Each reading takes a step: new count minus the last one seen. The first reading only remembers (nothing is counted). A smaller count means the modem started again from zero: the whole new count is the step. A step of 0 or of 200 GB (`glitch`) or more is not counted. The step is booked on the day of the reading (the Mac's time zone, "2026-11-27"). So data used while the Mac slept is booked on the day of the next reading.
 - One GB = 1,073,741,824 bytes (1,024 MB).
+- The app counts what the modem counts, from the first reading on. Data used before the app counted is not known until it is typed in "Already used". The count is the app's own; the operator's count may differ a little, and "Already used" corrects it.
 - Package: `sizeGB` (0 = no amount), `days` (28 at first, 1 to 366), `startDay`, `countedBefore` (what the counter already held on the first day when the package began today), `extraBytes` ("Already used").
 - Used = max(0, counted from the start day − countedBefore) + extraBytes. Left = max(0, size − used). Share = used ÷ size. Day number = days since the start day + 1 (at least 1). Days left = days − day number (0 on the last day, below 0 when over). Last day = start day + days − 1. A day's budget = left ÷ (days left + 1), shown while days left is 0 or more and the package is not used up.
 - Words: data under 1,000 MB is "850 MB", from there "4.2 GB" (one decimal below 100 GB, whole above); a size "100 GB" or "37.5 GB"; a speed "850 kbit/s" / "2.1 Mbit/s" (below 10, one decimal) / "24 Mbit/s"; a time span "40 s", "3 min", "1 h 20 min". The network word: 5G (NR, 5G), 4G (LTE), 3G (UMTS, HSPA, WCDMA …), 2G (GSM, EDGE, GPRS), "No network" (no service, limited).
@@ -191,7 +199,7 @@ All marks are hand-drawn on the 24-point grid (one 1.9 stroke, round ends, no fi
 - The diary: `~/Library/Logs/AMS SimCard Menu/diary.log`, the newest 300 lines: times and steps (started, the modem answers or does not, logged in, an order and whether the modem took it, a notice told, a package started, "Balance code sent"). No password, no text of a message, no answer of an operator.
 - The keeper's start order: `~/Library/LaunchAgents/com.schabbauer.AMSSimCardMenu.keeper.plist`, only while "Open at login" is on.
 
-Nothing leaves the Mac except: the app's questions and orders to the modem at its own address (plain `http`), and Apple's maps being asked for the town's name of a new place (when "Note places" is on).
+Nothing leaves the Mac except: the app's questions and orders to the modem at its own address (plain `http`); Apple's maps being asked for the town's name of a new place (only the place's position, and only when "Note places" is on); the speed test's talk with Cloudflare's public speed test (nothing about the user is sent, 10 to 30 MB of the package are used, only when the button is pressed); and, once, the Mac's own download of its Spanish language for the English lines (the translating itself happens on the Mac). The PARAGON line is written into PARAGON's own waiting list on this Mac; `now.json` stays in the app's own folder. The app keeps only short scrambled codes of the SIM card's and the modem's numbers, never the numbers.
 
 ## The modem's questions and orders (short; the full list is in `Docs/MODEM-API.md`)
 
@@ -206,7 +214,8 @@ The app talks to the modem's own page at `http://<address>`, with the header `Re
 
 ## Checks from outside (for whoever maintains it)
 
-- `--snapshots <folder>`: pictures of every screen (the panel in nine states, the six pages, Settings with its three tabs, the menu bar item in three looks, the tile) with invented values, by day and by night.
+- `--snapshots <folder>`: pictures of every screen (the panel in nine states, the seven pages, Settings with its three tabs, the menu bar item in three looks, the tile) with invented values, by day and by night.
+- `Tools/guide-pictures.py` (0.4): takes the pictures of the app's own picture mode (`--snapshots <folder>`), crops the parts out and writes `App/Resources/Guide/guide-<name>-day.png` and `guide-<name>-night.png` for How it works, with invented values. Run it again after a screen changes, then rebuild the app.
 - `--right-menu-items`: prints the titles of the right-click menu.
 - `--check <host> --password <word>`: goes through every question and order against the pretend modem (`python3 Tools/fake-modem.py`, port 8188, password `test-password`); never touches the keychain, the real count or the real modem.
 - `--read [--modem <host>]`: prints what the app reads from the modem right now. Changes nothing.
@@ -255,6 +264,31 @@ How it works: the data card part is rewritten for the graph; new part "New SIM c
 ### Not proven on the real modem yet (0.3)
 Swapping the SIM card and swapping the modem were tested with rule tests and the pretend modem only. "Find the modem" was not tried on the owner's network.
 
+## 0.4 (build 7), 27 Nov 2026 — The package first in Settings, a readable How it works
+
+Two asks from the owner.
+
+### 1. "The package" moved to the top of Settings
+Before (0.3 and older): The modem, Changed the modem or the SIM card?, The package, Notices … Now: The package, The modem (address and "Find the modem", password and "Save", the logged-in line, "Forget the password"), Changed the modem or the SIM card?, Notices, Reconnect by itself, When the modem hangs, PARAGON, Places, The SIM card's network, Open at login. Nothing else in the tab changed. The full list is under "Settings window".
+
+### 2. How it works rebuilt
+Before: 27 parts of long paragraphs (the longest part had 14). Now: 17 parts. Each part has:
+- a picture of the real screen, made by the app itself with invented values, in a day and a night version; the one that matches the Mac's look is shown;
+- 3 to 7 short lines, one sentence each.
+Some pictures carry small numbered circles (1, 2, 3 …); the lines below start with the same numbers.
+"Signs in this app" stays at the end, with shorter meanings (the signs themselves are unchanged).
+The long detail is no longer in the app: every detail of the old guide is in this specification (the menu bar, the panel, the data card and the graph, the tiles, the buttons, Messages, English texts, Balance code, Vodafone's texts, New card, New SIM card or new modem, Graphs, Map, Best spot and Speed test, Devices, Notices, Reconnecting, When the modem hangs, PARAGON, now.json, First start, Settings, what stays on this Mac, the bar place and the limits).
+The pictures live in the app at `App/Resources/Guide/` as `guide-<name>-day.png` and `guide-<name>-night.png`, made by `Tools/guide-pictures.py` from the picture mode (`--snapshots <folder>`), which crops the parts out. A new screen look needs the script run again.
+
+### First start (was in the old guide)
+Open Settings (the gear in the panel) and type the modem's password once; the address is already there. The Mac may ask whether the app may send Notifications (Allow, or no notices come); it asks about Location only when "Note places" is switched on. The app then logs in by itself, now and whenever the modem asks again. Then the New card page: "Start new package…" once, to give the size and the first day ("Already used" if the card was in use before). From then on a new SIM card or a different modem is found by itself.
+
+### English texts, more (was in the old guide)
+The Mac does the translating with Apple's own translation; nothing is sent over the internet for it. The first time the Mac may ask to download its Spanish language; if English is not there yet, a line says so and "Try again" asks again. The Spanish text always stays, above the English line.
+
+### Not proven yet (0.4)
+The pictures were made with the app's own picture mode and invented values; they were not compared with the real modem's screens.
+
 ## Not proven on the real modem yet
 
 (Updated in 0.2: see "Not proven on the real modem yet (0.2)" at the end of the 0.2 section. The battery lines below are out of date: see the 0.2 section.)
@@ -275,6 +309,7 @@ The modem's page scripts were read, but these things were not yet tried on the r
 ## Version history
 
 - 0.1.1 (2), 27 Nov 2026: first version. Everything above.
+- 0.4 (7), 27 Nov 2026: The package first in Settings; How it works rebuilt (17 parts, a picture and short lines each).
 
 ## 0.1.1 (build 2), 27 Nov 2026 — first look at the real modem
 

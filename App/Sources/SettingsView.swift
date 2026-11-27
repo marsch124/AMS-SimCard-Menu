@@ -174,6 +174,16 @@ struct SettingsView: View {
     private var settingsPage: some View {
         let state = model.packageState
         return VStack(alignment: .leading, spacing: 14) {
+            // 0.4, his ask: the package first, above the modem.
+            block {
+                heading("The package", Palette.data)
+                Text(model.sizeSet
+                     ? "\(Words.size(model.package.sizeGB)) \u{00B7} \(model.package.days) days \u{00B7} \(Words.packageLine(state))"
+                     : "No size set \u{00B7} \(model.package.days) days \u{00B7} \(Words.packageLine(state))")
+                    .font(.callout).accessibilityIdentifier("packageSummary")
+                AppButton(title: "Change it under New card", full: false, mark: .newCard, id: "openNewCard") { model.showWindow(.newCard) }
+            }
+
             block {
                 heading("The modem", Palette.data)
                 HStack(spacing: 6) {
@@ -232,15 +242,6 @@ struct SettingsView: View {
                     }
                 }
                 small("The app sees both by itself: it reads the modem\u{2019}s and the card\u{2019}s own numbers and keeps only a short code of them. Use these buttons if it did not.")
-            }
-
-            block {
-                heading("The package", Palette.data)
-                Text(model.sizeSet
-                     ? "\(Words.size(model.package.sizeGB)) \u{00B7} \(model.package.days) days \u{00B7} \(Words.packageLine(state))"
-                     : "No size set \u{00B7} \(model.package.days) days \u{00B7} \(Words.packageLine(state))")
-                    .font(.callout).accessibilityIdentifier("packageSummary")
-                AppButton(title: "Change it under New card", full: false, mark: .newCard, id: "openNewCard") { model.showWindow(.newCard) }
             }
 
             block {
@@ -334,18 +335,30 @@ struct SettingsView: View {
 
     private var guidePage: some View {
         let ink = hue(.guide).ink(scheme)
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: 20) {
+            // 0.4: each part is a picture of the real screen and a few short lines.
             ForEach(Guide.howItWorks) { section in
-                // Short paragraphs, a little air between them: a blank line in the text starts a new one.
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(section.title).font(.subheadline.weight(.semibold)).foregroundStyle(ink)
-                    ForEach(Array(section.body.components(separatedBy: "\n\n").enumerated()), id: \.offset) { _, paragraph in
-                        Text(paragraph).font(.callout).fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 7) {
+                    Text(section.title).font(.headline).foregroundStyle(ink)
+                    if section.menuBarMarks { GuideMenuBarMarks() }
+                    if let name = section.picture { GuidePicture(name: name, marks: section.marks) }
+                    VStack(alignment: .leading, spacing: 4) {
+                        ForEach(section.lines) { line in
+                            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                if let n = line.n {
+                                    GuideNumber(n: n, size: 15)
+                                } else {
+                                    Text("\u{2013}").foregroundStyle(.secondary)
+                                }
+                                Text(line.text).fixedSize(horizontal: false, vertical: true)
+                            }
+                            .font(.callout)
+                        }
                     }
                 }
             }
             VStack(alignment: .leading, spacing: 6) {
-                Text("Signs in this app").font(.subheadline.weight(.semibold)).foregroundStyle(ink)
+                Text("Signs in this app").font(.headline).foregroundStyle(ink)
                 ForEach(Guide.signs) { sign in
                     HStack(alignment: .center, spacing: 8) {
                         SignSwatch(kind: sign.kind).frame(width: 34, height: 18)
