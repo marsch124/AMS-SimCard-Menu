@@ -245,3 +245,8 @@ The modem's page scripts were read, but these things were not yet tried on the r
 - The modem gives NO battery level: `battery_vol_percent`, `battery_pers` and every other battery field are blank; only `battery_charging` "1". The Battery tile shows "Charging" with "the modem gives no level"; the battery graph stays empty; the battery-low notice cannot come.
 - `station_list` listed one device twice (same hardware address, two addresses). `ConnectedDevice.parse` now keeps one row per hardware address, with the address that has dots, and an empty name stays empty ("No name" on the page). The Devices tile counts that list once it is read (read once a minute with the messages), else `sta_count`.
 - Still not tried on the real modem: the four buttons, writing / deleting / marking messages, balance codes, changing Roaming or the network.
+
+## 0.1.2 (build 3), 27 Nov 2026 — a smaller, lighter mark
+
+- His ask: "a tad smaller with less padding and the lines lighter". The menu bar picture (`StatusItemController.image`) is now only as wide as the card: card 13.5 pt tall (`markHeight`, was ~15), picture 11 × 18 pt (was 19 × 18), line 1.3 pt (`lineWidth`, was 2.1 grid units ≈ 1.66 pt). The card's box on the grid (x 6–19, y 2.5–21.5) is centred in the picture. The Mac adds its own spacing around every item.
+- The signs swatches draw the card at 17 pt with a 1.83 grid line, which is the same 1.3 pt.

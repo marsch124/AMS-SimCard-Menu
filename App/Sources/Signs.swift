@@ -10,9 +10,9 @@ struct SignSwatch: View {
     var body: some View {
         let box = RoundedRectangle(cornerRadius: 5, style: .continuous)
         switch kind {
-        case .simBlue: MarkView(mark: .simCard, size: 19, stroke: 2.1).foregroundStyle(Palette.data.ink(scheme))
-        case .simAmber: MarkView(mark: .simCard, size: 19, stroke: 2.1).foregroundStyle(Palette.needsYou.ink(scheme))
-        case .simGrey: MarkView(mark: .simCard, size: 19, stroke: 2.1).foregroundStyle(Color.secondary)
+        case .simBlue: MarkView(mark: .simCard, size: 17, stroke: 1.83).foregroundStyle(Palette.data.ink(scheme))
+        case .simAmber: MarkView(mark: .simCard, size: 17, stroke: 1.83).foregroundStyle(Palette.needsYou.ink(scheme))
+        case .simGrey: MarkView(mark: .simCard, size: 17, stroke: 1.83).foregroundStyle(Color.secondary)
         case .blue: dot(Palette.data)
         case .purple: dot(Palette.signal)
         case .green: dot(Palette.battery)

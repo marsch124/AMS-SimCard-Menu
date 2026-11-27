@@ -54,6 +54,12 @@ enum Guide {
     ]
 
     static let whatsNew: [Release] = [
+        Release(version: "0.1.2", date: "27 Nov 2026", items: [
+            "The SIM card in the menu bar is a tad smaller, with less room around it and a lighter line, as you asked.",
+            "Before: the card was 15 points tall in a picture 19 points wide, with a line of 1.7 points. Now: 13.5 points tall in a picture 11 points wide, with a line of 1.3 points.",
+            "So the item takes about 8 points less room in the menu bar. Its colours did not change: blue, amber, grey.",
+            "The three SIM cards under Signs in this app are drawn the same new way.",
+        ]),
         Release(version: "0.1.1", date: "27 Nov 2026", items: [
             "The first look at your real modem, with your password. Logging in, the count, the signal, the speed, the text messages and the devices all work on it.",
             "Devices: your modem listed one iPhone twice, once for each of its addresses. Before: the panel said 3 connected and the Devices page said 4. Now: each device is shown once, so both say 3.",

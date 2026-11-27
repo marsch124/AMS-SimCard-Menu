@@ -192,9 +192,21 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
 
     /// The SIM card for the menu bar. Its colour settles when the Mac draws it, so one picture is right by day
     /// and by night.
+    /// 0.1.2 (his ask "a tad smaller with less padding and the lines lighter"): the card is 13.5 points tall
+    /// (was 15), the picture is only as wide as the card (11 points, was 19), and the line is 1.3 points (was 1.66).
+    static let markHeight: CGFloat = 13.5
+    static let lineWidth: CGFloat = 1.3
+    /// The card's outline on the 24-point grid of the drawing: x 6 to 19, y 2.5 to 21.5.
+    private static let cardBox = CGRect(x: 6, y: 2.5, width: 13, height: 19)
+
+    static var imageSize: NSSize {
+        let scale = markHeight / cardBox.height
+        return NSSize(width: (cardBox.width * scale + lineWidth + 0.5).rounded(.up), height: 18)
+    }
+
     static func image(_ look: MarkLook) -> NSImage {
-        let side: CGFloat = 19
-        let image = NSImage(size: NSSize(width: side, height: 18), flipped: false) { rect in
+        let size = imageSize
+        let image = NSImage(size: size, flipped: false) { rect in
             guard let context = NSGraphicsContext.current?.cgContext else { return false }
             let colour: NSColor
             switch look {
@@ -202,8 +214,11 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
             case .needsYou: colour = Palette.needsYou.nsInk
             case .off: colour = Palette.greyNS
             }
-            Mark.simCard.draw(in: CGRect(x: 0, y: (rect.height - side) / 2, width: side, height: side),
-                              color: colour, context: context, stroke: 2.1)
+            let scale = markHeight / cardBox.height
+            // The grid placed so the card's middle sits in the middle of the picture (y points up here).
+            let grid = CGRect(x: rect.midX - cardBox.midX * scale, y: rect.midY - (24 - cardBox.midY) * scale,
+                              width: 24 * scale, height: 24 * scale)
+            Mark.simCard.draw(in: grid, color: colour, context: context, stroke: lineWidth / scale)
             return true
         }
         image.isTemplate = false
