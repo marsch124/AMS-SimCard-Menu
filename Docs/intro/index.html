@@ -1,0 +1,1210 @@
+<meta charset="utf-8">
+<title>SimCard Menu Tour</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600&display=swap">
+<style>
+/* Layout: chapter rail on the left, coach + a pretend Mac on the right. Reusable tour engine: LESSONS + a small simulator.
+   Engine from the AMS Tria Menu tour. Written for AMS SimCard Menu 0.2. Update this tour in the release that changes a taught screen.
+   Every pretend-screen class starts with sc- so it can never clash with the engine's own classes. All figures, names and places are invented. */
+:root {
+  --bg: #F3F6FA; --panel: #FFFFFF; --fg: #17212B; --muted: #5F6C7A; --line: #DCE3EB;
+  --accent: #1266C8; --accent-soft: #DFEBFA; --good: #2F7D32; --good-soft: #E6F3E6; --warn: #A8431A;
+  --desk-a: #C9D6E2; --desk-b: #E4DCEB; --menubar: rgba(255,255,255,.8); --menubar-fg: #1B1B1D;
+  --win: #FFFFFF; --win-bar: #F1F1F3; --win-fg: #1B1B1D; --win-muted: #6F6F74; --shadow: 0 18px 40px rgba(23,33,43,.2);
+  --f-display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --f-body: "Figtree", -apple-system, "Segoe UI", sans-serif;
+  --f-mac: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  --pale: .13; --sc-grey: #737373; --sc-row: #FFFFFF;
+  --data-ink:#1266C8; --data-fill:#1266C8; --signal-ink:#7C3AED; --signal-fill:#7C3AED; --battery-ink:#1E8E3E; --battery-fill:#1E8E3E;
+  --speed-ink:#C21E6E; --speed-fill:#C21E6E; --devices-ink:#C2570C; --devices-fill:#D0600E; --messages-ink:#4338CA; --messages-fill:#4F46E5;
+  --places-ink:#8D5A2B; --places-fill:#8D5A2B; --need-ink:#9A7000; --need-fill:#A87B00; --danger-ink:#C62828; --danger-fill:#C62828;
+  --olive-ink:#5B7B1F; --olive-fill:#5B7B1F; --plum-ink:#8A3FA8; --plum-fill:#8A3FA8; --slate-ink:#2F5D8A; --slate-fill:#3A5F86;
+  --mustard-ink:#7A6008; --mustard-fill:#7A6008; --guide-ink:#6B7A12; --guide-fill:#6B7A12; --news-ink:#9D2C8F; --news-fill:#9D2C8F;
+  --para-ink:#1266C8; --para-fill:#1266C8; --upline:#7A0F45;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg:#12171D; --panel:#1B232C; --fg:#EDF2F7; --muted:#9FADBB; --line:#2E3946;
+  --accent:#6AB0FF; --accent-soft:#16283D; --good:#8FD18F; --good-soft:#1D3320; --warn:#F2A47F;
+  --desk-a:#1C2733; --desk-b:#2E2A3A; --menubar: rgba(28,28,32,.8); --menubar-fg:#F2F2F4;
+  --win:#27272B; --win-bar:#323237; --win-fg:#F2F2F4; --win-muted:#A5A5AD; --shadow: 0 18px 40px rgba(0,0,0,.55);
+  --pale:.22; --sc-grey:#A8A8A8; --sc-row: rgba(255,255,255,.07);
+  --data-ink:#4DA3FF; --data-fill:#1D6FD1; --signal-ink:#C084FC; --signal-fill:#8B4BEA; --battery-ink:#4ADE80; --battery-fill:#23924A;
+  --speed-ink:#F472B6; --speed-fill:#CC3380; --devices-ink:#FB923C; --devices-fill:#D4691A; --messages-ink:#A5B4FC; --messages-fill:#5B54E8;
+  --places-ink:#D9A877; --places-fill:#99653A; --need-ink:#FFC933; --need-fill:#B08400; --danger-ink:#FF7B72; --danger-fill:#CF3A3A;
+  --olive-ink:#A3C65A; --olive-fill:#6A8B27; --plum-ink:#D39BEA; --plum-fill:#9A4FB8; --slate-ink:#8DBCE8; --slate-fill:#46709B;
+  --mustard-ink:#E3C75A; --mustard-fill:#7A6008; --guide-ink:#C5D86D; --guide-fill:#76861C; --news-ink:#E596DB; --news-fill:#A83C9A;
+  --para-ink:#4DA3FF; --para-fill:#1D6FD1; --upline:#FBCFE8;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg:#12171D; --panel:#1B232C; --fg:#EDF2F7; --muted:#9FADBB; --line:#2E3946;
+  --accent:#6AB0FF; --accent-soft:#16283D; --good:#8FD18F; --good-soft:#1D3320; --warn:#F2A47F;
+  --desk-a:#1C2733; --desk-b:#2E2A3A; --menubar: rgba(28,28,32,.8); --menubar-fg:#F2F2F4;
+  --win:#27272B; --win-bar:#323237; --win-fg:#F2F2F4; --win-muted:#A5A5AD; --shadow: 0 18px 40px rgba(0,0,0,.55);
+  --pale:.22; --sc-grey:#A8A8A8; --sc-row: rgba(255,255,255,.07);
+  --data-ink:#4DA3FF; --data-fill:#1D6FD1; --signal-ink:#C084FC; --signal-fill:#8B4BEA; --battery-ink:#4ADE80; --battery-fill:#23924A;
+  --speed-ink:#F472B6; --speed-fill:#CC3380; --devices-ink:#FB923C; --devices-fill:#D4691A; --messages-ink:#A5B4FC; --messages-fill:#5B54E8;
+  --places-ink:#D9A877; --places-fill:#99653A; --need-ink:#FFC933; --need-fill:#B08400; --danger-ink:#FF7B72; --danger-fill:#CF3A3A;
+  --olive-ink:#A3C65A; --olive-fill:#6A8B27; --plum-ink:#D39BEA; --plum-fill:#9A4FB8; --slate-ink:#8DBCE8; --slate-fill:#46709B;
+  --mustard-ink:#E3C75A; --mustard-fill:#7A6008; --guide-ink:#C5D86D; --guide-fill:#76861C; --news-ink:#E596DB; --news-fill:#A83C9A;
+  --para-ink:#4DA3FF; --para-fill:#1D6FD1; --upline:#FBCFE8;
+  color-scheme: dark }
+
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.45; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 20px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; grid-template-columns: 230px minmax(0,1fr); gap: 22px; }
+svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none }
+
+/* Rail */
+.rail { display: flex; flex-direction: column; gap: 4px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); align-self: start; }
+.brand { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.brand h1 { font-family: var(--f-display); font-size: 19px; line-height: 1.1; margin: 0; text-wrap: balance }
+.brand small { color: var(--muted); font-size: 12px }
+.chap { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 9px; border: 0; background: none; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+.chap:hover { background: var(--accent-soft) }
+.chap:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.chap .n { color: var(--muted); font-size: 12px; margin-left: auto; font-variant-numeric: tabular-nums; white-space: nowrap }
+.chap.cur { background: var(--accent-soft); color: var(--accent); font-weight: 600 }
+.chap.done .n { color: var(--good) }
+.bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin: 10px 2px 2px }
+.bar i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .4s }
+.railnote { color: var(--muted); font-size: 12px; margin: 4px 2px }
+
+/* Coach */
+.main { display: flex; flex-direction: column; gap: 14px; min-width: 0 }
+.coach { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px 16px; align-items: center; }
+.coach .eyebrow { grid-column: 1 / -1; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); font-weight: 600; display: flex; gap: 8px; align-items: center }
+.coach .eyebrow .kind { color: var(--muted); font-weight: 500 }
+.coach h2 { font-family: var(--f-display); font-size: 23px; line-height: 1.2; margin: 0; text-wrap: balance }
+.coach p { margin: 4px 0 0; color: var(--fg); max-width: 66ch }
+.coach .btns { display: flex; gap: 8px; align-items: center }
+.btn { font: inherit; font-weight: 600; border-radius: 9px; padding: 8px 16px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer }
+.btn.main-b { background: #1266C8; border-color: #1266C8; color: #fff }
+.btn.main-b:disabled { opacity: .45; cursor: default }
+.btn.ghost { border-color: transparent; color: var(--muted) }
+.answers { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px }
+.ans { font: inherit; padding: 8px 14px; border-radius: 9px; border: 1.5px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer }
+.ans:hover { border-color: var(--accent) }
+.ans.right { border-color: var(--good); background: var(--good-soft); color: var(--good); font-weight: 600 }
+.ans.wrong { border-color: var(--warn); color: var(--warn); text-decoration: line-through }
+.feedback { grid-column: 1 / -1; font-weight: 600; color: var(--good); min-height: 1.4em; margin: 0 }
+.feedback.no { color: var(--warn) }
+
+/* Stage = pretend Mac */
+.stagebox { position: relative; width: 100%; aspect-ratio: 960 / 560; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); max-width: 100% }
+.stage { position: absolute; left: 0; top: 0; width: 960px; height: 560px; transform-origin: 0 0; font-family: var(--f-mac); font-size: 12.5px; color: var(--win-fg);
+  --ink: var(--data-ink); --fill: var(--data-fill);
+  background: radial-gradient(120% 90% at 15% 10%, var(--desk-b), transparent 60%), linear-gradient(160deg, var(--desk-a), var(--desk-b)); }
+.stage button, .stage input { font-family: inherit }
+
+/* AMS SimCard Menu's pretend screen. Colours are the app's own (Icons.swift, Palette). Every class starts with sc-. */
+.sc-sp { flex: 1 }
+.sc-mbar { position: absolute; inset: 0 0 auto; height: 26px; background: var(--menubar); backdrop-filter: blur(10px); display: flex; align-items: center; gap: 16px; padding: 0 12px; color: var(--menubar-fg); font-size: 13px; z-index: 30 }
+.sc-mbar b { font-weight: 700 }
+.sc-item { position: relative; height: 22px; min-width: 22px; display: flex; align-items: center; justify-content: center; padding: 0 6px; border: 0; background: none; font: inherit; border-radius: 5px; cursor: pointer }
+.sc-item:hover, .sc-item.open { background: rgba(127,127,127,.24) }
+.sc-tip { display: none; position: absolute; right: 0; top: 26px; width: max-content; max-width: 290px; background: var(--win); color: var(--win-fg); border: 1px solid var(--line); border-radius: 6px; box-shadow: var(--shadow); padding: 4px 8px; font-size: 12px; line-height: 1.35; text-align: left; z-index: 40; pointer-events: none; font-weight: 400; white-space: normal }
+.sc-item:hover .sc-tip { display: block }
+.sc-item.open .sc-tip { display: none }
+.sc-mk { display: block; flex: none }
+.sc-tile { display: inline-grid; place-items: center; flex: none; background: #1266C8; color: #fff }
+
+.sc-menu { position: absolute; right: 108px; top: 27px; width: 210px; background: var(--win); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); padding: 4px; z-index: 36; display: flex; flex-direction: column }
+.sc-menu button { border: 0; background: none; color: var(--win-fg); text-align: left; padding: 4px 8px; border-radius: 5px; font-size: 13px; cursor: pointer }
+.sc-menu button:hover { background: var(--accent); color: #fff }
+.sc-menu hr { border: 0; border-top: 1px solid var(--line); margin: 3px 4px }
+
+.sc-panel { position: absolute; right: 8px; top: 30px; width: 320px; background: var(--win); border: 1px solid var(--line); border-radius: 11px; box-shadow: var(--shadow); padding: 12px; z-index: 25; display: flex; flex-direction: column; gap: 8px; font-size: 12.5px }
+.sc-panel > * { flex: none }
+.sc-ph { display: flex; align-items: center; gap: 7px }
+.sc-ph b { font-size: 14px } .sc-ph span { color: var(--win-muted); font-size: 11px }
+.sc-gear { border: 0; background: none; color: var(--data-ink); padding: 2px 4px; border-radius: 5px; cursor: pointer; display: grid }
+.sc-pale { background: color-mix(in srgb, var(--ink) calc(var(--pale) * 100%), transparent) }
+.sc-ink { color: var(--ink) }
+.sc-note { border-radius: 8px; padding: 7px 8px; display: flex; flex-direction: column; gap: 3px; font-weight: 600; font-size: 12.5px }
+.sc-note.grey { background: rgba(127,127,127,.14) }
+.sc-note.amber { color: var(--need-ink); background: color-mix(in srgb, var(--need-ink) calc(var(--pale) * 100%), transparent) }
+.sc-note small { color: var(--win-muted); font-weight: 400; font-size: 11px }
+.sc-dcard { color: #fff; border-radius: 10px; padding: 9px 12px; display: flex; flex-direction: column; gap: 3px; background: var(--data-fill) }
+.sc-dcard.over { background: var(--danger-fill) }
+.sc-dcard small { font-size: 11px; font-weight: 600; opacity: .92 }
+.sc-fig { display: flex; align-items: baseline; gap: 6px }
+.sc-fig b { font-size: 28px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums }
+.sc-fig span { font-size: 13px; opacity: .92 }
+.sc-dbar { height: 5px; border-radius: 3px; background: rgba(255,255,255,.28); overflow: hidden }
+.sc-dbar i { display: block; height: 100%; background: #fff; border-radius: 3px }
+.sc-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px }
+.sc-t { border: 0; text-align: left; cursor: pointer; border-radius: 9px; padding: 6px 9px; color: var(--win-fg); display: flex; flex-direction: column; gap: 1px; min-width: 0 }
+.sc-t:hover { opacity: .85 }
+.sc-t .h { display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--ink) }
+.sc-t b { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.sc-t small { font-size: 10px; color: var(--win-muted); min-height: 12px }
+.sc-bb { border: 0; border-radius: 9px; height: 38px; padding: 0 9px; display: flex; align-items: center; gap: 7px; text-align: left; cursor: pointer; color: var(--ink) }
+.sc-bb.f { color: #fff; background: var(--fill) }
+.sc-bb span { display: flex; flex-direction: column; line-height: 1.15 }
+.sc-bb b { font-size: 13px; font-weight: 600 } .sc-bb small { font-size: 10px; opacity: .9 }
+.sc-bb:hover { opacity: .88 }
+.sc-bgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px }
+.sc-bgrid.off { opacity: .45; pointer-events: none }
+.sc-confirm { border-radius: 9px; padding: 9px; display: flex; flex-direction: column; gap: 6px }
+.sc-confirm b { font-size: 13px } .sc-confirm small { color: var(--win-muted); font-size: 11px; line-height: 1.3 }
+.sc-confirm .r { display: flex; gap: 6px; justify-content: flex-end }
+.sc-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px }
+.sc-l { border: 0; border-radius: 7px; height: 24px; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--ink); cursor: pointer; white-space: nowrap }
+.sc-l:hover { opacity: .85 }
+.sc-foot { font-size: 10px; color: var(--win-muted) }
+.sc-line { font-size: 11px; font-weight: 500 }
+
+.sc-b { font: 500 12.5px var(--f-mac); height: 26px; padding: 0 12px; border-radius: 7px; border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; color: var(--ink); background: color-mix(in srgb, var(--ink) calc(var(--pale) * 100%), transparent); white-space: nowrap }
+.sc-b.f { color: #fff; background: var(--fill) }
+.sc-b:hover { opacity: .88 }
+.sc-sm { font: 500 11px var(--f-mac); padding: 2px 8px; border-radius: 5px; border: 0; cursor: pointer; color: var(--ink); background: color-mix(in srgb, var(--ink) calc(var(--pale) * 100%), transparent) }
+.sc-in { font: 12px var(--f-mac); height: 24px; border-radius: 6px; border: 1px solid rgba(127,127,127,.4); background: var(--win); color: var(--win-fg); padding: 0 7px; min-width: 0 }
+textarea.sc-in { height: 52px; padding: 4px 7px; resize: none; width: 100% }
+
+.sc-practice { position: absolute; right: 12px; bottom: 12px; width: 240px; background: var(--win); border: 1px dashed var(--win-muted); border-radius: 11px; padding: 8px; z-index: 45; display: flex; flex-direction: column; gap: 4px }
+.sc-practice small { color: var(--win-muted); font-size: 11px; line-height: 1.3; margin-bottom: 2px }
+.sc-practice button { font: inherit; padding: 4px 8px; border-radius: 7px; border: 1px solid var(--line); background: var(--win-bar); color: var(--win-fg); cursor: pointer; text-align: left }
+
+.sc-win { position: absolute; background: var(--win); border-radius: 11px; box-shadow: var(--shadow); border: 1px solid var(--line); overflow: hidden; z-index: 20; display: flex; flex-direction: column }
+.sc-tb { height: 28px; flex: none; background: var(--win-bar); display: flex; align-items: center; gap: 7px; padding: 0 11px; font-weight: 600 }
+.sc-dots { display: flex; gap: 6px; margin-right: 8px }
+.sc-dots i { width: 11px; height: 11px; border-radius: 50%; background: #E0605A; display: block; cursor: pointer }
+.sc-dots i:nth-child(2), .sc-dots i:nth-child(3) { background: rgba(127,127,127,.35); cursor: default }
+.sc-ttl { flex: 1; text-align: center; margin-right: 50px; color: var(--win-muted) }
+.sc-sim { left: 20px; top: 30px; width: 640px; height: 522px }
+.sc-set { left: 490px; top: 40px; width: 440px; height: 510px; z-index: 28 }
+.sc-strip { display: flex; gap: 5px; padding: 8px 10px 6px; flex: none }
+.sc-strip button { flex: 1; border: 0; border-radius: 8px; height: 26px; display: flex; align-items: center; justify-content: center; gap: 3px; font-size: 11.5px; color: var(--ink); background: color-mix(in srgb, var(--ink) calc(var(--pale) * 100%), transparent); cursor: pointer; white-space: nowrap; padding: 0 2px; min-width: 0 }
+.sc-strip button.on { color: #fff; background: var(--fill); font-weight: 600 }
+.sc-wpage { position: relative; flex: 1; overflow: auto; padding: 8px 12px; display: flex; flex-direction: column; gap: 8px; background: color-mix(in srgb, var(--ink) 5%, transparent); min-height: 0 }
+.sc-wbot { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 12px 8px; font-size: 11px }
+.sc-wbot .w { flex: 1; color: var(--data-ink) }
+.sc-head { color: #fff; border-radius: 10px; padding: 8px 12px; background: var(--fill); display: flex; flex-direction: column; gap: 2px; flex: none }
+.sc-head b { font-size: 14px; display: flex; align-items: center; gap: 8px }
+.sc-head small { font-size: 11px; opacity: .92 }
+.sc-cnt { background: rgba(255,255,255,.22); border-radius: 10px; padding: 0 8px; font-size: 13px }
+.sc-card { border-radius: 10px; overflow: hidden; flex: none }
+.sc-ch { color: #fff; background: var(--fill); padding: 4px 10px; display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600 }
+.sc-cb { padding: 6px 10px; background: color-mix(in srgb, var(--ink) calc(var(--pale) * 46%), transparent) }
+.sc-plot { position: relative; width: 100% }
+.sc-plot > svg { position: absolute; inset: 0; width: 100%; height: 100% }
+.sc-gw { position: absolute; font-size: 10px; color: var(--win-muted); background: var(--win); padding: 0 3px; border-radius: 3px; white-space: nowrap }
+.sc-ticks { position: relative; height: 13px; font-size: 10px; color: var(--win-muted); margin-top: 2px }
+.sc-ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap }
+.sc-ticks span:first-child { transform: none } .sc-ticks span:last-child { transform: translateX(-100%) }
+.sc-bars { display: block; width: 100% }
+.sc-bars rect { cursor: default }
+.sc-small { font-size: 11px; color: var(--win-muted); line-height: 1.3 }
+.sc-h2 { font-size: 13px; font-weight: 600; color: var(--ink) }
+.sc-box { border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px; flex: none }
+.sc-row { background: var(--sc-row); border-radius: 9px; padding: 6px 10px; display: flex; flex-direction: column; gap: 3px; flex: none }
+.sc-row.new { outline: 1px solid color-mix(in srgb, var(--messages-ink) 50%, transparent); cursor: pointer }
+.sc-row .t { display: flex; align-items: baseline; gap: 8px; font-size: 12.5px }
+.sc-row .t b { font-weight: 600 } .sc-row .t span { color: var(--win-muted); font-size: 11px }
+.sc-dot { display: inline-flex; align-items: center; gap: 4px; color: var(--messages-ink); font-size: 11px; font-weight: 600 }
+.sc-dot i { width: 8px; height: 8px; border-radius: 50%; background: var(--messages-ink); display: block }
+.sc-del { color: var(--danger-ink); background: color-mix(in srgb, var(--danger-ink) calc(var(--pale) * 100%), transparent); align-self: flex-start }
+.sc-en b { color: var(--messages-ink); font-size: 11px; font-weight: 600 }
+.sc-form { display: flex; flex-direction: column; gap: 6px }
+.sc-frow { display: flex; align-items: center; gap: 8px } .sc-frow > label { width: 88px; flex: none }
+.sc-hint { color: var(--need-ink); font-size: 11px }
+.sc-tiles5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; flex: none }
+.sc-tile5 { border-radius: 9px; padding: 6px 8px; min-height: 52px; display: flex; flex-direction: column; gap: 1px }
+.sc-tile5 .k { font-size: 9.5px; font-weight: 600; color: var(--ink) } .sc-tile5 b { font-size: 13px } .sc-tile5 small { font-size: 10px; color: var(--win-muted) }
+.sc-step { display: flex; gap: 10px } .sc-step .n { display: flex; flex-direction: column; align-items: center; gap: 2px }
+.sc-step .n i { width: 20px; height: 20px; border-radius: 50%; background: var(--data-fill); color: #fff; font-style: normal; font-weight: 700; font-size: 11px; display: grid; place-items: center }
+.sc-step .n u { flex: 1; width: 2px; background: color-mix(in srgb, var(--data-ink) 30%, transparent) }
+.sc-step > div:last-child { padding-bottom: 8px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; font-size: 12px }
+.sc-pastbar { height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--slate-ink) 18%, transparent); overflow: hidden }
+.sc-pastbar i { display: block; height: 100%; background: var(--slate-fill) }
+.sc-orbar { height: 5px; border-radius: 3px; background: var(--devices-fill) }
+.sc-map { position: relative; height: 240px; border-radius: 10px; overflow: hidden; background: #E8E4D8; flex: none }
+.sc-pin { position: absolute; border-radius: 50%; background: var(--places-fill); border: 1.5px solid #fff; transform: translate(-50%, -50%) }
+.sc-ring { position: absolute; border-radius: 50%; border: 2px solid var(--places-fill); transform: translate(-50%, -50%) }
+.sc-here { position: absolute; transform: translate(-50%, -50%); background: var(--places-fill); color: #fff; font-size: 10px; font-weight: 600; border-radius: 9px; padding: 0 5px; white-space: nowrap }
+.sc-dbm { position: absolute; transform: translate(-50%, 0); background: color-mix(in srgb, var(--signal-ink) 16%, var(--win)); color: var(--signal-ink); font-size: 10px; font-weight: 600; border-radius: 9px; padding: 0 4px; white-space: nowrap }
+.sc-prow { padding: 6px 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px }
+.sc-prow:first-child { border-top: 0 }
+.sc-prow .top { display: flex; align-items: center; gap: 8px }
+.sc-prow .nm { flex: 1; text-align: left; border: 0; background: none; color: var(--win-fg); font: inherit; cursor: pointer; padding: 0 }
+.sc-prow .nm b { color: var(--places-ink); font-size: 13px }
+.sc-prow .nm small { display: block; color: var(--win-muted); font-size: 11px }
+.sc-spotfig { font-size: 40px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; color: var(--signal-ink) }
+.sc-trend { font-size: 20px; font-weight: 600; display: flex; align-items: center; gap: 5px }
+
+.sc-pane { position: relative; flex: 1; overflow: auto; padding: 8px 14px 6px; display: flex; flex-direction: column; gap: 12px; line-height: 1.35; font-size: 12px; min-height: 0 }
+.sc-pane h5 { margin: 0 0 2px; font-size: 13px } .sc-pane p { margin: 0 }
+.sc-sh { display: flex; align-items: center; gap: 8px; padding: 9px 14px 4px; flex: none }
+.sc-sh b { font-size: 16px } .sc-sh span { color: var(--win-muted) }
+.sc-tabs { display: flex; gap: 6px; padding: 4px 14px; flex: none }
+.sc-tabs button { flex: 1; font: inherit; font-size: 12.5px; height: 26px; border: 0; background: color-mix(in srgb, var(--ink) calc(var(--pale) * 100%), transparent); color: var(--ink); border-radius: 8px; cursor: pointer; white-space: nowrap }
+.sc-tabs button.on { color: #fff; font-weight: 600; background: var(--fill) }
+.sc-sec { display: flex; flex-direction: column; gap: 5px }
+.sc-sec > h5 { font-size: 14px; color: var(--ink) }
+.sc-sec small { display: block; color: var(--win-muted); font-size: 11px; line-height: 1.3 }
+.sc-trow { display: flex; align-items: center; gap: 8px; font-size: 12.5px }
+.sc-sw { position: relative; width: 30px; height: 18px; border-radius: 9px; border: 0; background: rgba(127,127,127,.4); cursor: pointer; flex: none; padding: 0 }
+.sc-sw::after { content: ""; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: left .15s }
+.sc-sw.on { background: var(--fill) } .sc-sw.on::after { left: 14px }
+.sc-sfoot { display: flex; align-items: center; gap: 8px; padding: 6px 14px 10px; font-size: 11px; color: var(--win-muted); flex: none }
+.sc-sign { display: flex; align-items: center; gap: 8px } .sc-sign > i { width: 34px; flex: none; display: flex; justify-content: center; align-items: center; font-style: normal }
+.sc-sign > i svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round }
+.sc-sign > i s { display: block; text-decoration: none; width: 28px; height: 14px; border-radius: 5px }
+.sc-sign > i u { display: block; text-decoration: none; width: 12px; height: 12px; border-radius: 50% }
+.sc-gd h5 { color: var(--guide-ink) } .sc-nw h5 { color: var(--news-ink) }
+
+.sc-toast { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); background: var(--good); color: #fff; font: 600 13px var(--f-body); padding: 7px 14px; border-radius: 20px; z-index: 60; animation: fmpop .3s; white-space: nowrap; max-width: 90% }
+:root[data-theme="dark"] .sc-toast { color: #10200F }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sc-toast { color: #10200F } }
+
+/* Highlight */
+.target { z-index: 2; animation: fmring 1.6s ease-in-out infinite; border-radius: 7px }
+@keyframes fmring { 0%,100% { box-shadow: 0 0 0 2px #E6B53F, 0 0 0 6px rgba(230,181,63,.35) } 50% { box-shadow: 0 0 0 2px #E6B53F, 0 0 0 11px rgba(230,181,63,0) } }
+@keyframes fmpop { from { transform: translateY(8px); opacity: .3 } to { transform: none; opacity: 1 } }
+
+/* Finish */
+.finish { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px }
+.finish h3 { font-family: var(--f-display); margin: 0 0 8px; font-size: 19px }
+.finish label { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; border-top: 1px solid var(--line); cursor: pointer }
+.finish input { width: 18px; height: 18px; accent-color: #1266C8; margin-top: 2px; flex: none }
+
+@media (max-width: 820px) {
+  .wrap { grid-template-columns: minmax(0,1fr) }
+  .rail { position: static; flex-direction: row; flex-wrap: wrap; gap: 4px }
+  .brand { width: 100% }
+  .chap .n { display: none }
+  .railnote, .bar { width: 100% }
+  .coach { grid-template-columns: minmax(0,1fr) }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }
+</style>
+
+<div class="wrap">
+  <nav class="rail" id="rail" aria-label="Chapters"></nav>
+  <main class="main">
+    <section class="coach" id="coach" aria-live="polite"></section>
+    <div class="stagebox" id="stagebox"><div class="stage" id="stage"></div></div>
+    <section class="finish" id="finish" hidden></section>
+  </main>
+</div>
+
+<script>
+/* ---------- Marks: the app's own drawings (AMS-Icons, 24-pt grid, 1.9 stroke, round ends, no fill). ---------- */
+const MK = {
+  sim: 'M8 2.5h6.5l4.5 4.5v12.5a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2Z M9 11.5h6v6H9Z M9 14.5h6',
+  simc: 'M8 2.5h6.5l4.5 4.5v12.5a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2Z M13.8 8.8L10.3 14.2H13.7L10.7 18.6',
+  signal: 'M5 19v-3 M9.7 19v-6 M14.3 19v-9 M19 19V6',
+  battery: 'M4 8h12.5a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H4a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 4 8Z M21.5 11v2 M6 12h6',
+  speed: 'M8 4v16 M4.5 16.5L8 20l3.5-3.5 M16 20V4 M12.5 7.5L16 4l3.5 3.5',
+  devices: 'M3 5.5h11v9H3Z M1.5 18.5h13 M17 9h4a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1Z',
+  message: 'M5 4.5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.5 4v-4H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z M8 9.5h8 M8 12.5h5',
+  code: 'M9.5 4L8 20 M16.5 4L15 20 M4.5 9h15.5 M4 15h15.5',
+  newCard: 'M5.5 3h5.5l3.5 3.5V19a2 2 0 0 1-2 2H5.5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z M6.5 12h5v5h-5Z M18.5 12.5v6 M15.5 15.5h6',
+  graphs: 'M3.5 3.5V20.5H20.5 M8 16v-4 M12.5 16V8 M17 16v-6',
+  map: 'M12 21c-4-4.5-6-7.6-6-10.5a6 6 0 0 1 12 0c0 2.9-2 6-6 10.5Z M12 8.5a2.2 2.2 0 1 0 0 4.4a2.2 2.2 0 1 0 0-4.4Z',
+  restart: 'M4.5 12a7.5 7.5 0 1 0 2.2-5.3 M4.5 4.5v4.2h4.2',
+  power: 'M12 3v8.5 M7.5 6.2a7.5 7.5 0 1 0 9 0',
+  wifi: 'M2.5 9.5a14 14 0 0 1 19 0 M5.5 13a9.5 9.5 0 0 1 13 0 M8.5 16.4a5 5 0 0 1 7 0 M12 19.8h.01',
+  globe: 'M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0 M12 3.5c-2.4 2.3-3.6 5.1-3.6 8.5s1.2 6.2 3.6 8.5 M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5s-1.2 6.2-3.6 8.5 M3.5 12h17 M5 7.5h14 M5 16.5h14',
+  gear: 'M18.36 9.60 L20.82 10.20 L20.82 13.80 L18.36 14.40 L17.26 16.31 L17.97 18.74 L14.85 20.54 L13.11 18.71 L10.89 18.71 L9.15 20.54 L6.03 18.74 L6.74 16.31 L5.64 14.40 L3.18 13.80 L3.18 10.20 L5.64 9.60 L6.74 7.69 L6.03 5.26 L9.15 3.46 L10.89 5.29 L13.11 5.29 L14.85 3.46 L17.97 5.26 L17.26 7.69Z M8.8 12a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0',
+  up: 'M12 20V5 M6 11l6-6 6 6', down: 'M12 4v15 M6 13l6 6 6-6',
+};
+const ICON = {
+  sim: MK.sim, panel: 'M5 4.5h14v15H5Z M8.5 9h7 M8.5 12.5h7 M8.5 16h4', gear: MK.gear, graphs: MK.graphs, message: MK.message, newCard: MK.newCard,
+  signal: MK.signal, map: MK.map, flag: 'M6 20.5V4 M6 5h12l-2.5 4 2.5 4H6', trophy: 'M7.5 3.5h9v5a4.5 4.5 0 0 1-9 0Z M7.5 5H4.5v1.5a3 3 0 0 0 3.3 3 M16.5 5h3v1.5a3 3 0 0 1-3.3 3 M12 13v3.5 M9.5 16.5h5l1 4h-7Z',
+};
+const icon = (n, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mk = (n, s = 14, sw = 2.1) => `<svg class="sc-mk" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${MK[n]}"/></svg>`;
+const hs = h => `--ink:var(--${h}-ink);--fill:var(--${h}-fill)`;
+/* The app tile: the white SIM card on calm blue. */
+const tile = size => `<span class="sc-tile" style="width:${size}px;height:${size}px;border-radius:${size * .26}px" aria-hidden="true"><svg width="${size * .72}" height="${size * .72}" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${MK.sim}"/></svg></span>`;
+/* The mark in the menu bar: the card only (grid x 6-19, y 2.5-21.5), line 1.83 on the grid, no chip fill. */
+const barMark = (look, charging) => `<svg width="10" height="15" viewBox="5.5 1.5 14 21" fill="none" stroke="${look === 'fine' ? 'var(--data-ink)' : look === 'amber' ? 'var(--need-ink)' : 'var(--sc-grey)'}" stroke-width="1.83" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${charging ? MK.simc : MK.sim}"/></svg>`;
+
+/* ---------- The pretend app (simulator). All figures, names and places are invented. ---------- */
+const SHAPE = [0.9, 1.4, 0.6, 1.1, 1.8, 0.4, 0.7, 1.2, 1.0, 1.6, 0.5, 0.8, 1.3, 1.1, 0.9, 0.7];
+const DAY = SHAPE.map(v => v * 3.675);   // GB for day 1..16 (sums to 58.8)
+const HOURS = [0.1, 0.05, 0.02, 0.02, 0.03, 0.05, 0.2, 0.4, 0.6, 0.5, 0.7, 0.9, 0.8, 0.6, 0.5, 0.4, 0.6, 0.9, 1.2, 1.4, 1.1, 0.8, 0.5, 0.3].map(v => v * 300 / 1024);
+const MSGS = () => [
+  { id: '4', from: 'Vodafone', when: 'Thu 25 Feb 10:53', text: 'VF Info: Tienes 100GB y minutos nacionales ilimitados hasta 24/03/2027', en: 'VF Info: You have 100GB and unlimited national minutes until 24/03/2027', unread: false, incoming: true },
+  { id: '3', from: 'Sample Mobile', when: 'Fri 12 Mar 10:30', text: 'You have used 80 % of your data. Your package is valid until 24 March.', unread: true, incoming: true },
+  { id: '2', from: '+34 600 000 000', when: 'Thu 11 Mar 11:00', text: 'Hola! The key is under the blue pot. See you on Friday.', unread: false, incoming: true },
+  { id: '1', from: '22000', when: 'Wed 10 Mar 04:26', text: 'SALDO', unread: false, incoming: false },
+  { id: '5', from: 'Vodafone', when: 'Thu 25 Feb 12:50', text: 'VFInfo:Has realizado una recarga de 15.00 E el 25/02/2027 a las 10:46', en: 'VFInfo: You have made a top-up of 15.00 E on 25/02/2027 at 10:46', unread: false, incoming: true },
+];
+const PAST = () => [
+  { r: '28 Jan – 24 Feb', size: 100, used: 96.4, cost: 15, plan: 'Sample Prepago L' },
+  { r: '31 Dec – 27 Jan', size: 50, used: 50, cost: 10, plan: 'Sample Prepago M' },
+];
+const PLACES = () => [
+  { name: 'Harbour flat', n: 10, gb: 41.2, sig: -98, range: '25 Feb – 6 Mar', x: .08, y: .62, here: false },
+  { name: 'Library', n: 2, gb: 2.3, sig: -112, range: '3 Mar – 8 Mar', x: .86, y: .3, here: false },
+  { name: 'Hill house', n: 6, gb: 15.3, sig: -105, range: '7 Mar – 12 Mar', x: .35, y: .9, here: true },
+];
+const DEVS = () => [
+  { id: '1', name: 'Kitchen iPad', ip: '192.168.188.101', mac: '02:00:00:00:00:01', today: '614 MB', share: .32 },
+  { id: '2', name: 'Blue phone', ip: '192.168.188.102', mac: '02:00:00:00:00:02', today: '1.9 GB', share: 1 },
+  { id: '3', name: '', ip: '192.168.188.103', mac: '02:00:00:00:00:03', today: '95 MB', share: .05 },
+];
+const START = () => ({
+  panel: false, menu: false, win: null, settings: false, spage: 'settings', toast: '', practice: [],
+  unreachable: false, internet: true, wifi: true, charging: false, battery: 78, extra: [], offByYou: false,
+  pwSet: true, asking: null, work: '', problem: '',
+  pkg: { size: 100, days: 28, dayNum: 16, used: 58.8, start: 'Thu 25 Feb', end: 'Wed 24 Mar', cost: 15, plan: 'Sample Prepago L', texts: true },
+  overToday: false, textNotes: ["12 Mar 09:14 · Vodafone's text: a new package of 100 GB until 24 Mar 2027; the count starts again from 25 Feb 2027", "12 Mar 09:14 · Vodafone's texts: top-ups of 15.00 € for this card"],
+  msgs: MSGS(), write: false, sent: '', hint: '', delAsk: null, f: { to: '', text: '', code: '', reply: '', size: '100', days: '28', used: '0', price: '', draft: '', pw: '', pprice: '' },
+  codeBusy: false, codeAnswer: 'Your balance is 4.20 EUR. Your package: 41.2 GB left, valid until 24.03.', codeMenu: false, codeHint: '', before: [],
+  form: null, fHint: '', past: PAST(),
+  devices: DEVS(), hw: [], placesOn: false, places: PLACES(), edit: null, centred: '',
+  spotPts: Array.from({ length: 60 }, (_, s) => -104 + Math.floor(s / 8)), spotBars: 3, speedBusy: false, speed: null,
+  sw: { battery: true, data: true, internet: true, message: true, card: true, today: true, week: true, reconnect: true, stuck: false, paragon: true, places: false, roaming: false, login: false },
+  net: 'auto', loggedNote: false,
+});
+let S = START();
+const set = o => Object.assign(S, o);
+const timers = [];
+const later = (fn, ms) => { const h = setTimeout(fn, ms); timers.push(h); return h; };
+const clearTimers = () => { while (timers.length) clearTimeout(timers.pop()); };
+/* Every step starts from a full reset, then says what it needs. */
+const scene = o => { clearTimers(); S = Object.assign(START(), o); };
+
+/* ---- Words, the same as Words.swift ---- */
+const fmtData = gb => { const mb = Math.max(gb, 0) * 1024; if (mb < 1000) return `${Math.round(mb)} MB`; const g = mb / 1024; return g < 100 ? `${g.toFixed(1)} GB` : `${Math.round(g)} GB`; };
+const fmtSize = gb => gb === Math.round(gb) ? `${gb} GB` : `${gb.toFixed(1)} GB`;
+const MINUS = '−';
+const dbm = v => `${MINUS}${-v} dBm`;
+const sigWord = v => v >= -90 ? 'strong' : v >= -105 ? 'good' : v >= -115 ? 'weak' : 'very weak';
+const euro = v => `${v.toFixed(2)} €`;
+const pkgState = () => { const p = S.pkg, left = Math.max(0, p.size - p.used), share = p.size > 0 ? p.used / p.size : null, daysLeft = p.days - p.dayNum;
+  return { left: p.size > 0 ? left : null, share, over: daysLeft < 0, usedUp: (share || 0) >= 1, daysLeft, budget: p.size > 0 && daysLeft >= 0 ? left / (daysLeft + 1) : null }; };
+const packageLine = () => { const s = pkgState(); if (s.over) return `The ${S.pkg.days} days are over`; let l = `Day ${S.pkg.dayNum} of ${S.pkg.days}`; if (s.budget != null && !s.usedUp) l += ` · ${fmtData(s.budget)} a day`; return l; };
+const todayGB = () => S.overToday ? 4.8 : DAY[15];
+const todayBudget = () => { const s = pkgState(); return s.left == null || s.daysLeft < 0 ? null : (s.left + todayGB()) / (s.daysLeft + 1); };
+const reasons = () => {
+  const r = [], s = pkgState();
+  if (!S.pwSet) r.push("Type the modem's password in Settings");
+  if (S.battery <= 20 && !S.charging) r.push(`Modem battery at ${S.battery} %`);
+  if (s.over) r.push('The package is over: time for a new card');
+  else if (s.usedUp) r.push('The package is used up');
+  else if (s.share != null && s.share >= .8) r.push(`${Math.floor(s.share * 100)} % of the package is used`);
+  if (!s.over && !s.usedUp && S.overToday && todayBudget() != null && todayGB() > todayBudget()) r.push(`${fmtData(todayGB())} used today; ${fmtData(todayBudget())} a day would last`);
+  if (!s.over && s.daysLeft <= 3) r.push(s.daysLeft === 0 ? 'Last day of this SIM card' : `The package ends in ${s.daysLeft} ${s.daysLeft === 1 ? 'day' : 'days'}`);
+  return r.concat(S.extra);
+};
+const lookOf = () => S.unreachable ? 'grey' : reasons().length ? 'amber' : S.internet ? 'fine' : 'grey';
+const offWhy = () => S.unreachable ? 'The modem does not answer' : 'Mobile internet is off';
+const hoverWords = () => {
+  const L = [], look = lookOf();
+  if (look === 'grey') L.push(offWhy()); else if (look === 'amber') L.push(...reasons());
+  if (!S.unreachable) {
+    if (S.internet) L.push('4G · 3 bars');
+    L.push(`Battery ${S.battery} %` + (S.charging ? ', charging' : ''));
+  }
+  const s = pkgState();
+  L.push(S.pkg.size > 0 ? `Data left ${fmtData(s.left)}` : `Data used ${fmtData(S.pkg.used)}`);
+  L.push(packageLine());
+  return L.join('\n');
+};
+const loggedIn = () => S.pwSet && !S.unreachable;
+const unread = () => S.msgs.filter(m => m.incoming && m.unread).length;
+const devCount = () => S.devices.length;
+
+/* ---- Buttons ---- */
+const B = (label, act, t, o = {}) => `<button class="sc-b${o.full === false ? '' : ' f'}" style="${hs(o.h || 'data')}" data-act="${act}" data-t="${t}" ${o.attrs || ''}>${o.mark ? mk(o.mark, 13) : ''}${esc(label)}</button>`;
+const BP = (label, act, t, o = {}) => B(label, act, t, { ...o, full: false });
+const SM = (label, act, t, h, attrs = '') => `<button class="sc-sm" style="${hs(h)}" data-act="${act}" data-t="${t}" ${attrs}>${esc(label)}</button>`;
+
+/* ---- The panel ---- */
+function panelHTML() {
+  const s = pkgState(), look = lookOf(), size = S.pkg.size > 0;
+  let notice = '';
+  if (look === 'grey') notice = `<div class="sc-note grey" data-t="notice">${esc(offWhy())}${S.unreachable ? '<small>Is it switched on, and on this Mac by cable or by its Wi-Fi?</small>' : ''}</div>`;
+  else if (look === 'amber') notice = `<div class="sc-note amber" data-t="notice">${reasons().map(r => `<span>${esc(r)}</span>`).join('')}${!S.pwSet ? `<div>${B('Open Settings', 'notice-settings', 'notice-settings', { h: 'need' })}</div>` : ''}</div>`;
+  const dcard = `<div class="sc-dcard${s.over ? ' over' : ''}" data-t="dcard"><small>${size ? 'Data left' : 'Data used'}</small>
+      <div class="sc-fig"><b>${size ? fmtData(s.left) : fmtData(S.pkg.used)}</b>${size ? `<span>of ${fmtSize(S.pkg.size)}</span>` : ''}</div>
+      ${s.share != null ? `<div class="sc-dbar" data-t="dbar"><i style="width:${Math.max(3, 100 * Math.min(Math.max(1 - s.share, 0), 1))}%"></i></div>` : ''}
+      <small style="font-weight:500;opacity:1" data-t="pkgline">${esc(packageLine())}</small>${size ? '' : '<small>No package size set. Set it under New card.</small>'}</div>`;
+  const up = !S.unreachable;
+  const tile = (key, name, m, h, val, small, click) => `<button class="sc-t sc-pale" style="${hs(h)}" data-act="tile" data-k="${click}" data-t="tile-${key}"><span class="h">${mk(m, 13, 2.1)}${name}</span><b>${esc(val)}</b><small>${esc(small)}</small></button>`;
+  const tiles = `<div class="sc-tiles" data-t="tiles">
+      ${tile('signal', 'Signal', 'signal', 'signal', up ? '4G · 3 bars' : '–', up ? 'Sample Mobile' : '', 'spot')}
+      ${tile('battery', 'Battery', 'battery', 'battery', up && S.pwSet ? `${S.battery} %` : '–', up && S.pwSet && S.charging ? 'charging' : '', 'graphs')}
+      ${tile('speed', 'Speed down', 'speed', 'speed', up && S.pwSet && S.internet ? '2.1 Mbit/s' : '–', up && S.pwSet && S.internet ? 'up 400 kbit/s' : '', 'graphs')}
+      ${tile('devices', 'Devices', 'devices', 'devices', up ? `${devCount()} connected` : '–', up && !S.wifi ? 'Wi-Fi is off' : '', 'devices')}</div>`;
+  const usable = loggedIn() && !S.work;
+  const bb = (t, title, small, m, h, full, act) => `<button class="sc-bb${full ? ' f' : ''} sc-pale" style="${hs(h)}${full ? '' : ''}" data-act="${act}" data-t="${t}">${mk(m, 17, 2)}<span><b>${esc(title)}</b><small>${esc(small)}</small></span></button>`;
+  const buttons = `<div class="sc-bgrid${usable ? '' : ' off'}" data-t="buttons">
+      ${bb('btn-internet', !up ? 'Internet' : S.internet ? 'Internet is on' : 'Internet is off', !up ? 'not known' : S.internet ? 'click to switch it off' : 'click to switch it on', 'globe', 'data', up && S.internet, 'internet')}
+      ${bb('btn-wifi', !up ? 'Wi-Fi' : S.wifi ? 'Wi-Fi is on' : 'Wi-Fi is off', !up ? 'not known' : S.wifi ? 'click to switch it off' : 'click to switch it on', 'wifi', 'devices', up && S.wifi, 'wifi')}
+      ${bb('btn-restart', 'Restart modem', 'takes about a minute', 'restart', 'data', false, 'ask-restart')}
+      ${bb('btn-off', 'Turn modem off', 'on again by its button', 'power', 'danger', false, 'ask-off')}</div>`;
+  const ask = S.asking, rs = ask === 'restart';
+  const confirm = `<div class="sc-confirm sc-pale" style="${hs(rs ? 'data' : 'danger')}" data-t="confirm"><b>${rs ? 'Restart the modem?' : 'Turn the modem off?'}</b>
+      <small>${rs ? 'The internet is away for about a minute, for every device on the modem.' : 'The internet stops for every device. You can only turn the modem on again with its own button.'}</small>
+      <div class="r">${BP('Cancel', 'confirm-cancel', 'confirm-cancel')}${B(rs ? 'Restart' : 'Turn off', 'confirm-do', 'confirm-do', { h: rs ? 'data' : 'danger' })}</div></div>`;
+  const lk = (key, label, m, h, k) => `<button class="sc-l sc-pale" style="${hs(h)}" data-act="link" data-k="${k}" data-t="link-${k}">${mk(m, 13, 2.1)}${label}</button>`;
+  const links = `<div class="sc-links" data-t="links">${lk('m', unread() ? `Messages ${unread()}` : 'Messages', 'message', 'messages', 'messages')}${lk('c', 'Balance code', 'code', 'messages', 'code')}${lk('n', 'New card', 'newCard', 'data', 'newCard')}
+      ${lk('g', 'Graphs', 'graphs', 'data', 'graphs')}${lk('p', 'Map', 'map', 'places', 'map')}${lk('d', 'Devices', 'devices', 'devices', 'devices')}</div>`;
+  return `<div class="sc-panel" data-t="panel"><div class="sc-ph" data-t="head">${tile2(22)}<b>AMS SimCard Menu</b><span>0.2</span><span class="sc-sp"></span><button class="sc-gear" data-act="gear" data-t="gear" aria-label="Settings" title="Settings">${mk('gear', 17, 1.9)}</button></div>
+    ${notice}${dcard}${tiles}${ask ? confirm : buttons}
+    ${S.work ? `<div class="sc-line sc-ink" style="--ink:var(--data-ink)" data-t="work">${esc(S.work)}</div>` : ''}${S.problem ? `<div class="sc-line sc-ink" style="--ink:var(--need-ink)">${esc(S.problem)}</div>` : ''}
+    ${links}<div class="sc-foot" data-t="footer">Read 12:00:00 · modem 192.168.188.1</div></div>`;
+}
+const tile2 = tile;
+
+/* ---- Practice box ---- */
+const PRACTICE = {
+  charge: () => 'Plug the modem into its charger',
+  better: () => 'Move the modem to a better place',
+  worse: () => 'Move the modem to a worse place',
+  over: () => 'Use a lot of data today',
+  rclick: () => 'Right-click for me',
+  lowbat: () => 'The modem’s battery runs down to 14 %',
+};
+
+/* ---- Window pages ---- */
+function plot({ pieces = [], levels = [], bands = [], gaps = [], ticks = [], h = 62, hue = 'data', topLeft = '', words = [] }) {
+  const W = 600, y = v => h - 3 - v * (h - 6);
+  let g = '';
+  bands.forEach(b => { g += `<rect x="${b[0] * W}" y="0" width="${(b[1] - b[0]) * W}" height="${h}" fill="var(--battery-ink)" opacity=".16"/>`; });
+  levels.forEach(l => { g += `<line x1="0" x2="${W}" y1="${y(l.v)}" y2="${y(l.v)}" stroke="var(--${hue}-ink)" stroke-opacity=".45" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>`; });
+  g += `<line x1="0" x2="${W}" y1="${h - .5}" y2="${h - .5}" stroke="currentColor" opacity=".14" vector-effect="non-scaling-stroke"/>`;
+  pieces.forEach(p => { const pts = p.pts.map(([x, v], i) => `${i ? 'L' : 'M'}${(x * W).toFixed(1)} ${y(v).toFixed(1)}`).join('');
+    if (p.fill) g += `<path d="${pts}L${(p.pts[p.pts.length - 1][0] * W).toFixed(1)} ${h}L${(p.pts[0][0] * W).toFixed(1)} ${h}Z" fill="${p.fill}"/>`;
+    g += `<path d="${pts}" fill="none" stroke="${p.stroke}" stroke-width="${p.w || 1.6}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`; });
+  const lab = [];
+  levels.forEach(l => lab.push(`<span class="sc-gw" style="left:3px;top:${y(l.v) + (l.below ? 1 : -13)}px">${l.words}</span>`));
+  gaps.forEach(gp => lab.push(`<span class="sc-gw" style="left:${(gp[0] + gp[1]) / 2 * 100}%;top:${h / 2 - 7}px;transform:translateX(-50%);background:none">no readings</span>`));
+  bands.forEach(b => { if ((b[1] - b[0]) * 600 >= 56) lab.push(`<span class="sc-gw" style="left:${(b[0] + b[1]) / 2 * 100}%;top:0;transform:translateX(-50%);color:var(--battery-ink)">charging</span>`); });
+  if (topLeft) lab.push(`<span class="sc-gw" style="left:0;top:-1px">${topLeft}</span>`);
+  return `<div class="sc-plot" style="height:${h}px"><svg viewBox="0 0 ${W} ${h}" preserveAspectRatio="none" aria-hidden="true">${g}</svg>${lab.join('')}</div>
+    <div class="sc-ticks">${ticks.map(t => `<span style="left:${t[0] * 100}%">${t[1]}</span>`).join('')}</div>`;
+}
+const card = (h, m, heading, t, body, hid = '') => `<div class="sc-card" style="${hs(h)}" data-t="${t}"><div class="sc-ch">${mk(m, 15)}<span ${hid ? `id="${hid}"` : ''}>${esc(heading)}</span></div><div class="sc-cb">${body}</div></div>`;
+const wave = (n, f) => Array.from({ length: n }, (_, i) => f(i / (n - 1)));
+
+function graphsPage() {
+  const budget = 100 / 28, top = Math.max(...DAY, S.overToday ? 4.8 : 0, budget * 1.25, .1);
+  const W = 600, H = 84, slot = W / 28, bw = Math.min(Math.max(slot * .52, 3), 14);
+  let bars = '';
+  for (let i = 0; i < 28; i++) {
+    const x = slot * (i + .5) - bw / 2;
+    if (i > 15) bars += `<rect x="${x}" y="${H - 6}" width="${bw}" height="6" rx="${bw / 2}" fill="var(--data-ink)" opacity=".16"/>`;
+    else { const v = i === 15 ? todayGB() : DAY[i], hgt = Math.max(v / top * (H - 4), 3);
+      bars += `<rect class="sc-bar" data-i="${i}" x="${x}" y="${H - hgt}" width="${bw}" height="${hgt}" rx="${bw / 2}" fill="${i === 15 ? (S.overToday ? 'var(--need-fill)' : 'var(--data-fill)') : 'var(--data-ink)'}" ${i === 15 ? '' : 'opacity=".42"'}/>`; }
+  }
+  const by = H - budget / top * (H - 4);
+  bars += `<line x1="0" x2="${W}" y1="${by}" y2="${by}" stroke="var(--data-ink)" stroke-opacity=".7" stroke-dasharray="3 3"/>`;
+  const dayHead = `Data used · ${fmtData(S.pkg.used)} of ${fmtSize(S.pkg.size)}` + (S.overToday ? ` · today ${fmtData(todayGB())}, ${fmtData(todayBudget())} a day would last` : '');
+  S.dayHead = dayHead;
+  const dataCard = card('data', 'sim', dayHead, 'g-data', `<div style="position:relative"><svg class="sc-bars" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${H}px" data-t="g-data-bars">${bars}</svg>
+      <span class="sc-gw" style="right:0;top:${Math.max(by - 14, 0)}px">${fmtData(budget)} a day</span></div>
+      <div class="sc-ticks">${[1, 7, 14, 21, 28].map(n => `<span style="left:${(n - .5) / 28 * 100}%">${n}</span>`).join('')}</div>`, 'gh-data');
+  const hb = 56, hslot = W / 24, hw = Math.min(Math.max(hslot * .5, 3), 12), htop = Math.max(...HOURS, 50 / 1024);
+  let hbars = '';
+  HOURS.forEach((v, i) => { const x = hslot * (i + .5) - hw / 2, hgt = Math.max(v / htop * (hb - 3), 3);
+    hbars += `<rect class="sc-hbar" data-i="${i}" x="${x}" y="${hb - hgt}" width="${hw}" height="${hgt}" rx="${hw / 2}" fill="${i === 23 ? 'var(--data-fill)' : 'var(--data-ink)'}" ${i === 23 ? '' : 'opacity=".42"'}/>`; });
+  const hourTicks = HOURS.map((_, i) => ((12 + i - 23) % 24 + 24) % 24).map((hh, i) => [0, 6, 12, 18].includes(hh) ? `<span style="left:${(i + .5) / 24 * 100}%">${String(hh).padStart(2, '0')}</span>` : '').join('');
+  const hourCard = card('data', 'sim', `Data per hour · ${fmtData(todayGB())} today`, 'g-hours', `<svg class="sc-bars" viewBox="0 0 ${W} ${hb}" preserveAspectRatio="none" style="height:${hb}px" data-t="g-hours-bars">${hbars}</svg><div class="sc-ticks">${hourTicks}</div>`, 'gh-hours');
+  const sp = wave(60, t => .3 + .24 * Math.sin(t * 14) + .08 * Math.sin(t * 37)), up = wave(60, t => .1 + .02 * Math.sin(t * 9));
+  const speedCard = card('speed', 'speed', 'Speed · down 2.1 Mbit/s · up 400 kbit/s', 'g-speed', plot({ hue: 'speed', h: 56, topLeft: '5 Mbit/s',
+    pieces: [{ pts: sp.map((v, i) => [i / 59, v]), stroke: 'var(--speed-ink)', fill: 'color-mix(in srgb,var(--speed-ink) 24%,transparent)' }, { pts: up.map((v, i) => [i / 59, v]), stroke: 'var(--upline)', w: 1 }],
+    ticks: [[0.02, '11:45'], [.34, '11:50'], [.67, '11:55'], [.97, '12:00']] }));
+  const sg = wave(120, t => .52 + .22 * Math.sin(t * 8.2 - .6) + .05 * Math.sin(t * 40));
+  const sigCard = card('signal', 'signal', 'Signal · 4G · 3 bars · −97 dBm good', 'g-signal', plot({ hue: 'signal', h: 56,
+    pieces: [{ pts: sg.map((v, i) => [i / 119, v]), stroke: 'var(--signal-ink)' }], levels: [{ v: .6, words: 'good, above −105' }, { v: .2, words: 'weak, below −115', below: true }],
+    ticks: [0, 1, 2, 3, 4, 5, 6].map(k => [k / 6, `${String(6 + k).padStart(2, '0')}:00`]) }) + '<div class="sc-small">Move the modem and watch this line: higher is better.</div>');
+  const bt = wave(80, t => .5 + .35 * Math.sin(t * 5 - .8));
+  const batCard = card('battery', 'battery', 'Battery · 78 % · charging', 'g-battery', plot({ hue: 'battery', h: 56, topLeft: '100 %',
+    pieces: [{ pts: bt.slice(0, 40).map((v, i) => [i / 79, v]), stroke: 'var(--battery-ink)' }, { pts: bt.slice(48).map((v, i) => [(i + 48) / 79, v]), stroke: 'var(--battery-ink)' }],
+    bands: [[.14, .5], [.63, .74], [.97, 1]], gaps: [[.5, .6]], ticks: [0, 1, 2, 3, 4, 5, 6].map(k => [k / 6, `${String((12 + k * 4) % 24).padStart(2, '0')}:00`]) }));
+  return dataCard + hourCard + speedCard + sigCard + batCard;
+}
+
+function messagesPage() {
+  const n = unread();
+  const rows = S.msgs.map(m => {
+    const isNew = m.incoming && m.unread;
+    const body = m.en ? `<div class="sc-small" style="font-size:11.5px">${esc(m.text)}</div><div class="sc-en" data-t="en-${m.id}"><b>English</b> ${esc(m.en)}</div>` : `<div>${esc(m.text)}</div>`;
+    const del = S.delAsk === m.id
+      ? `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="sc-small" style="color:var(--danger-ink)">Delete this message? It cannot be brought back.</span>${BP('Cancel', 'del-cancel', 'del-cancel', { h: 'messages' })}${B('Delete', 'del-yes', 'del-yes', { h: 'danger' })}</div>`
+      : `<button class="sc-sm sc-del" data-act="del-ask" data-id="${m.id}" data-t="del-${m.id}">Delete</button>`;
+    return `<div class="sc-row${isNew ? ' new' : ''}" data-act="${isNew ? 'msg-read' : ''}" data-id="${m.id}" data-t="msg-${m.id}"><div class="t"><b>${esc(m.from)}</b><span>${m.when}</span>${isNew ? '<span class="sc-dot"><i></i>new</span>' : !m.incoming ? '<span>sent</span>' : ''}</div>${body}${del}</div>`;
+  }).join('');
+  if (!S.pwSet) return `<div class="sc-head" style="${hs('messages')}"><b>Text messages</b></div><div>Type the modem’s password in Settings to read the messages.</div><div>${B('Open Settings', 'win-settings', 'open-settings', { h: 'messages' })}</div>`;
+  const form = S.write ? `<div class="sc-box sc-pale sc-form" style="${hs('messages')}" data-t="msg-form"><div class="sc-h2">Write a message</div>
+      <div class="sc-frow"><label>To</label><input class="sc-in" style="flex:1" placeholder="Number, for example +34 600 000 000" data-f="to" data-t="msg-to" value="${esc(S.f.to)}"></div>
+      <div class="sc-frow" style="align-items:flex-start"><label>Text</label><textarea class="sc-in" placeholder="The message" data-f="text" data-t="msg-text">${esc(S.f.text)}</textarea></div>
+      <div class="sc-small" id="sc-count" data-t="msg-count">${countLine()}</div>
+      ${S.hint ? `<div class="sc-hint">${esc(S.hint)}</div>` : ''}${S.sent === 'sent' ? '<div class="sc-h2">Sent</div>' : ''}
+      <div style="display:flex;gap:8px">${BP(S.sent === 'sent' ? 'Done' : 'Cancel', 'msg-cancel', 'msg-cancel', { h: 'messages' })}${B('Send', 'msg-send', 'msg-send', { h: 'messages' })}</div></div>` : '';
+  return `<div class="sc-head" style="${hs('messages')}" data-t="m-head"><b>Text messages <span class="sc-cnt">${n ? `${n} new` : 'none new'}</span></b><small>Last read Fri 12 Mar 12:00</small></div>
+    <div style="display:flex;gap:8px">${S.write ? '' : B('Write a message', 'msg-write', 'm-write', { h: 'messages' })}${BP('Read again', 'msg-reread', 'm-reread', { h: 'messages' })}</div>${form}${rows}`;
+}
+function countLine() {
+  const t = S.f.text, c = [...t].length, plain = !/[^A-Za-z0-9 @£$¥\n\r!"#¤%&'()*+,\-./:;<=>?¡_§¿ÄÖÑÜàäöñüèéùìòÇØøÅåΔΦΓΛΩΠΨΣΘΞÆæßÉ€\[\]\\^{}|~]/.test(t);
+  const single = plain ? 160 : 70, part = plain ? 153 : 67, parts = c === 0 ? 0 : c <= single ? 1 : Math.ceil(c / part);
+  return `${c} characters · ${parts} ${parts === 1 ? 'message' : 'messages'} · ${plain ? 'plain letters' : 'has other letters, so 70 to a message'}`;
+}
+
+function codePage() {
+  const before = S.before.length ? `<div style="display:flex;flex-direction:column;gap:5px" data-t="c-before"><div class="sc-small" style="color:var(--messages-ink);font-weight:600">Sent before</div><div style="display:flex;gap:6px;flex-wrap:wrap">${S.before.slice(0, 10).map(c => BP(c, 'code-before', 'c-b-' + c, { h: 'messages', attrs: `data-code="${esc(c)}"` })).join('')}</div></div>` : '';
+  return `<div class="sc-head" style="${hs('messages')}"><b>${mk('code', 18)} Balance code</b></div>
+    <div>A balance code is a short code such as *134# that you send to the operator. The answer comes back here in a few seconds. It costs nothing.</div>
+    <div style="display:flex;gap:8px"><input class="sc-in" style="width:260px" placeholder="Code, for example *134#" data-f="code" data-t="c-field" value="${esc(S.f.code)}">${B('Send', 'code-send', 'c-send', { h: 'messages' })}</div>
+    <div style="display:flex;flex-direction:column;gap:5px"><div style="display:flex;gap:8px">${BP('Balance *134#', 'code-ready', 'c-balance', { h: 'messages', attrs: 'data-code="*134#"' })}${BP('Data left *131#', 'code-ready', 'c-data', { h: 'messages', attrs: 'data-code="*131#"' })}</div>
+      <div class="sc-small">These two codes are what other Vodafone Spain customers report. Vodafone’s own pages do not list them, so they may not work on your card.</div></div>
+    ${S.codeHint ? `<div class="sc-hint">${esc(S.codeHint)}</div>` : ''}
+    ${S.codeBusy ? `<div class="sc-h2" style="${hs('messages')}">Waiting for the operator…</div>` : ''}
+    ${S.codeAnswer && !S.codeBusy ? `<div class="sc-row" style="padding:10px;outline:1px solid color-mix(in srgb,var(--messages-ink) 40%,transparent)" data-t="c-answer">${esc(S.codeAnswer)}</div>` : ''}
+    ${S.codeMenu && !S.codeBusy ? `<div style="display:flex;flex-direction:column;gap:6px" data-t="c-reply-row"><div class="sc-small">The operator waits for your answer.</div><div style="display:flex;gap:8px"><input class="sc-in" style="width:260px" placeholder="Your reply" data-f="reply" data-t="c-reply-field" value="${esc(S.f.reply)}">${B('Reply', 'code-reply', 'c-reply', { h: 'messages' })}${BP('End', 'code-end', 'c-end', { h: 'messages' })}</div></div>` : ''}
+    ${before}`;
+}
+
+function newCardPage() {
+  const s = pkgState(), p = S.pkg, over = s.over;
+  const head = `<div class="sc-head${''}" style="${over ? hs('danger') : hs('data')}" data-t="nc-head"><small style="font-weight:600">This SIM card</small>
+    ${over ? `<b style="font-size:19px">The ${p.days} days are over</b><small>ended ${esc(p.end)}</small>` : `<b style="font-size:19px;align-items:baseline">Day ${p.dayNum} of ${p.days} <span style="font-size:12.5px;font-weight:400">ends ${esc(p.end)}</span></b>`}
+    <small style="font-size:12.5px">${p.size > 0 ? `Used ${fmtData(p.used)} · Left ${fmtData(s.left)}` : `Used ${fmtData(p.used)} · no amount set, only counting`}</small>
+    ${!over && p.size > 0 ? (s.budget != null && !s.usedUp ? `<small style="font-size:12.5px;font-weight:600">${fmtData(s.budget)} a day until then</small>` : '<small style="font-size:12.5px;font-weight:600">The package is used up</small>') : ''}</div>`;
+  const texts = p.texts ? `<div data-t="nc-texts"><div class="sc-small" style="color:var(--data-ink);font-weight:500;font-size:11.5px">Filled in from Vodafone’s text of 25 Feb${p.plan ? ' · ' + esc(p.plan) : ''}</div>
+      <div class="sc-small" style="font-weight:600;margin-top:2px">What the texts changed</div>${S.textNotes.map(n => `<div class="sc-small">${esc(n)}</div>`).join('')}</div>` : '';
+  const t5 = (k, v, note, h) => `<div class="sc-tile5 sc-pale" style="${hs(h)}"><span class="k">${k}</span><b>${v}</b>${note ? `<small>${note}</small>` : ''}</div>`;
+  const price = p.cost != null ? t5('PRICE', euro(p.cost), p.size > 0 ? `${euro(p.cost / p.size)} a GB` : '', 'mustard')
+    : `<div class="sc-tile5 sc-pale" style="${hs('mustard')}"><span class="k">PRICE</span><b>Not known</b><span>${SM('Type it', 'nc-change', 'nc-typeit', 'mustard')}</span></div>`;
+  const tiles = `<div class="sc-tiles5" data-t="nc-tiles">${t5('PACKAGE SIZE', p.size > 0 ? fmtSize(p.size) : 'No amount', '', 'data')}${t5('STARTED ON', esc(p.start), '', 'olive')}${t5('DAYS LEFT', String(Math.max(s.daysLeft, 0)), s.daysLeft === 0 ? 'today is the last day' : over ? 'over' : '', 'plum')}${t5('USED SO FAR', fmtData(p.used), s.share != null ? `${Math.round(s.share * 100)} % of the package` : '', 'slate')}${price}</div>`;
+  const steps = [
+    'Buy the new card in a Vodafone shop. Take your passport: Spanish shops register a prepaid card to a person.',
+    'Turn the modem off (the Turn off button in the panel, or its own button) and swap the SIM card.',
+    'Turn the modem on with its own button and wait until the mark in the menu bar is blue. That can take two minutes.',
+    null,
+    'Still no internet? On the modem’s page, under network settings, the access point name for Vodafone Spain is reported as ac.vodafone.es for modems (airtelwap.es for phones). This comes from other customers’ guides, not from Vodafone.',
+    'Press Start new package below, so the count starts again.'];
+  const stepRow = (t, i) => `<div class="sc-step"><div class="n"><i>${i + 1}</i>${i < 5 ? '<u></u>' : ''}</div><div>${t == null
+    ? `<span>If the mark stays grey: open the modem’s own page</span>${BP('Open the modem’s page', 'nc-modem', 'nc-modem')}<span>and look whether it asks for the card’s PIN (it is on the card’s holder).</span>` : `<span>${esc(t)}</span>`}</div></div>`;
+  const stepsHTML = `<div data-t="nc-steps"><div class="sc-h2" style="font-size:14px;margin-bottom:6px">New card day, step by step</div>${steps.map(stepRow).join('')}</div>`;
+  const btns = `<div style="display:flex;gap:8px" data-t="nc-btns">${S.form !== 'start' ? B('Start new package…', 'nc-start', 'nc-start', { mark: 'newCard' }) : ''}${S.form !== 'change' ? BP('Change this package…', 'nc-change', 'nc-change') : ''}</div>`;
+  const starting = S.form === 'start';
+  const field = (label, unit, inner) => `<div class="sc-frow"><label>${label}</label>${inner}${unit ? `<span class="sc-small">${unit}</span>` : ''}</div>`;
+  const form = S.form ? `<div class="sc-box sc-pale sc-form" style="${hs('data')}" data-t="nc-form"><div class="sc-h2">${starting ? 'Start new package' : 'Change this package'}</div>
+      ${field('Package size', 'GB (0 = no amount, only count)', `<input class="sc-in" style="width:110px" data-f="size" data-t="nc-size" value="${esc(S.f.size)}">`)}
+      ${field('Valid for', 'days', `<input class="sc-in" style="width:110px" data-f="days" data-t="nc-days" value="${esc(S.f.days)}">`)}
+      ${starting ? field('First day', '', '<span class="sc-in" style="width:110px;display:inline-flex;align-items:center">12 Mar 2027</span>') : ''}
+      ${field('Already used', 'GB', `<input class="sc-in" style="width:110px" data-f="used" data-t="nc-used" value="${esc(S.f.used)}">`)}
+      <div class="sc-small">Only when the card was in use before today.</div>
+      ${field('Price', '€ (optional)', `<input class="sc-in" style="width:110px" data-f="price" data-t="nc-price" value="${esc(S.f.price)}">`)}
+      ${starting ? '<div class="sc-small">The count for the old card stays in the Graphs of past days.</div>' : ''}
+      ${S.fHint ? `<div class="sc-hint">${esc(S.fHint)}</div>` : ''}
+      <div style="display:flex;gap:8px">${BP('Cancel', 'nc-cancel', 'nc-cancel')}${B('Save', 'nc-save', 'nc-save')}</div></div>` : '';
+  const pc = S.past;
+  let summary = '';
+  const priced = pc.slice(0, 3).filter(c => (c.cost || 0) > 0);
+  if (priced.length) { const avg = priced.reduce((a, c) => a + c.cost, 0) / priced.length, month = avg / 28 * 30.4, perGB = priced.reduce((a, c) => a + c.cost, 0) / priced.reduce((a, c) => a + c.size, 0);
+    summary = `<div style="font-weight:600;font-size:12px" data-t="nc-summary">Last ${Math.min(pc.length, 3)} cards: ${euro(month)} a month on average · ${euro(perGB)} a GB</div>`; }
+  const pastRows = pc.map((c, i) => `<div class="sc-row" style="padding:7px 10px" data-t="past-${i}"><div class="t"><b>${c.r}</b>${c.cost != null ? `<span style="color:var(--win-fg);font-size:12px">${euro(c.cost)} · ${euro(c.cost / c.size)} a GB</span>` : ''}<span class="sc-sp"></span>${SM('Price', 'noop', 'past-price-' + i, 'mustard')}</div>
+      <div style="font-size:12px">${c.used.toFixed(1)} GB of ${fmtSize(c.size)}</div><div class="sc-pastbar"><i style="width:${Math.min(c.used / c.size, 1) * 100}%"></i></div>${c.plan ? `<div class="sc-small">${esc(c.plan)}</div>` : ''}</div>`).join('');
+  const past = `<div class="sc-box sc-pale" style="${hs('slate')}" data-t="nc-past"><div class="sc-h2" style="font-size:14px">Past cards</div>${pastRows}${summary}</div>`;
+  const ways = [['Pay cash in a Vodafone shop, with the card’s phone number. No bank card is involved.', 'Vodafone’s own page.'], ['Petrol stations, tobacconists (estancos) and big supermarkets that show the Vodafone top-up sign.', 'Vodafone’s own page.'],
+    ['By phone: call 22132 from a phone with this card.', 'Vodafone’s own page.'], ['Online at vodafone.es/recargas: this is the way that failed for you. Foreign bank cards are often refused.', 'Your own experience; other travellers report the same.'],
+    ['Other websites sell Vodafone Spain top-ups for foreign cards. Some customers report lost payments.', 'Customer reviews.']];
+  const top = `<div class="sc-box sc-pale" style="${hs('messages')}" data-t="nc-topup"><div class="sc-h2" style="font-size:14px">If you want to try topping up after all</div>
+      <div style="font-weight:500;font-size:12px">Vodafone’s texts on this card show top-ups that went through: 15.00 € on 25 Feb 2027.</div>
+      ${ways.map(w => `<div style="font-size:12px">${esc(w[0])}<div class="sc-small">${esc(w[1])}</div></div>`).join('')}
+      <div style="font-size:12px">With enough money on the card, Vodafone says the 28-day package renews by itself. After paying, check with the balance code.</div>
+      <div>${BP('Open Balance code', 'win-code', 'nc-opencode', { h: 'messages' })}</div>
+      <div style="font-weight:500;font-size:12px">None of this was tried with your card. Buying a new card is the way that is known to work for you.</div></div>`;
+  return head + texts + tiles + stepsHTML + btns + form + past + top;
+}
+
+function devicesPage() {
+  const rows = S.devices.map(d => `<div class="sc-row" data-t="dev-${d.id}"><div class="t"><span style="color:var(--devices-ink);display:inline-grid">${mk('devices', 14)}</span><b style="${d.name ? '' : 'color:var(--win-muted)'}">${d.name ? esc(d.name) : 'No name'}</b><span>${d.ip}</span></div>
+      ${S.hw.includes(d.id) ? `<div class="t"><span>Hardware address ${d.mac}</span>${SM('Hide', 'hw', 'hw-' + d.id, 'devices', `data-id="${d.id}"`)}</div>` : `<div>${SM('Show hardware address', 'hw', 'hw-' + d.id, 'devices', `data-id="${d.id}"`)}</div>`}</div>`).join('');
+  const rank = S.devices.slice().sort((a, b) => b.share - a.share);
+  const today = `<div class="sc-box sc-pale" style="${hs('devices')}" data-t="dv-today"><div class="sc-h2" style="font-size:14px">Data today</div>
+    ${rank.map(d => `<div style="display:flex;flex-direction:column;gap:2px"><div class="t" style="display:flex;gap:8px;align-items:baseline"><b style="font-weight:600;${d.name ? '' : 'color:var(--win-muted)'}">${d.name ? esc(d.name) : 'No name'}</b><span>${d.today}</span></div><div class="sc-orbar" style="width:${Math.max(4, d.share * 100)}%"></div></div>`).join('')}
+    <div class="sc-small">Counted by the modem for each device since the app first saw it; the first day may be short.</div></div>`;
+  return `<div class="sc-head" style="${hs('devices')}" data-t="dv-head"><b>Connected devices <span class="sc-cnt">${devCount()}</span></b></div>${today}
+    <div>${BP('Read again', 'dv-reread', 'dv-reread', { h: 'devices' })}</div>${rows}<div class="sc-small">The modem lists the devices on its Wi-Fi. This Mac, if it is connected by the cable, may or may not be in the list.</div>`;
+}
+
+function mapPage() {
+  if (!S.placesOn) return `<div class="sc-head" style="${hs('places')}" data-t="mp-head"><b>${mk('map', 16)} Places</b></div>
+    <div style="font-size:13px">The app can note where the Mac is while it uses this modem, and show each place here with the days and the data used there. The Mac asks you once whether the app may use Location. Places stay on this Mac.</div>
+    <div>${B('Note places from now on', 'mp-on', 'mp-note-on', { h: 'places', mark: 'map' })}</div>`;
+  const P = S.places, maxGB = Math.max(...P.map(p => p.gb), 1);
+  const pins = P.map((p, i) => { const d = 12 + 18 * Math.sqrt(p.gb / maxGB), left = `${6 + p.x * 88}%`, top = `${12 + p.y * 62}%`;
+    return `<div class="sc-pin" style="left:${left};top:${top};width:${d}px;height:${d}px;${S.centred === p.name ? 'box-shadow:0 0 0 3px #E6B53F' : ''}" data-t="pin-${i}"></div>
+      ${p.here ? `<div class="sc-ring" style="left:${left};top:${top};width:${d + 12}px;height:${d + 12}px"></div><div class="sc-here" style="left:${left};top:calc(${top} - ${d / 2 + 18}px)">here now</div>` : ''}
+      <div class="sc-dbm" style="left:${left};top:calc(${top} + ${d / 2 + 4}px)">${dbm(p.sig)}</div>`; }).join('');
+  const roads = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true"><path d="M0 70 C25 55 40 80 62 58 S90 30 100 24" fill="none" stroke="#fff" stroke-width="2.4" vector-effect="non-scaling-stroke" opacity=".8"/><path d="M30 0 C34 35 22 60 38 100" fill="none" stroke="#fff" stroke-width="1.6" vector-effect="non-scaling-stroke" opacity=".7"/><path d="M0 22 L100 40" fill="none" stroke="#fff" stroke-width="1.2" vector-effect="non-scaling-stroke" opacity=".6"/></svg>`;
+  const map = `<div class="sc-map" data-t="mp-map" style="background:color-mix(in srgb,var(--places-ink) 14%,#E9E6DC)">${roads}${pins}${P.length > 1 ? `<div style="position:absolute;right:6px;top:6px">${BP('Show all', 'mp-all', 'mp-showall', { h: 'places' })}</div>` : ''}<span class="sc-gw" style="left:6px;bottom:6px">practice map; the real one is Apple’s map</span></div>`;
+  const rows = P.map((p, i) => {
+    const ed = S.edit && S.edit.i === i ? S.edit.kind : null;
+    const buttons = ed ? '' : `${BP('Rename', 'mp-rename', 'mp-rename-' + i, { h: 'places', attrs: `data-i="${i}"` })}${BP('Forget', 'mp-forget', 'mp-forget-' + i, { h: 'danger', attrs: `data-i="${i}"` })}`;
+    return `<div class="sc-prow" data-t="prow-${i}"><div class="top"><button class="nm" data-act="mp-row" data-i="${i}" data-t="mp-row-${i}"><b>${esc(p.name)}</b> <span>${p.n} ${p.n === 1 ? 'day' : 'days'} · ${fmtData(p.gb)} · <span style="color:var(--signal-ink)">signal ${dbm(p.sig)} ${sigWord(p.sig)}</span></span><small>${p.range}</small></button>${buttons}</div>
+      ${ed === 'rename' ? `<div style="display:flex;gap:8px"><input class="sc-in" style="flex:1" placeholder="Name of the place" data-f="draft" data-t="mp-draft" value="${esc(S.f.draft)}">${BP('Cancel', 'mp-rcancel', 'mp-rcancel', { h: 'places' })}${B('Save', 'mp-rsave', 'mp-rsave', { h: 'places' })}</div>` : ''}
+      ${ed === 'forget' ? `<div style="display:flex;gap:8px;align-items:center"><span style="flex:1;font-size:12px">Forget this place? Its days and data go from the map. The count of the package does not change.</span>${BP('Cancel', 'mp-fcancel', 'mp-fcancel', { h: 'places' })}${B('Forget', 'mp-fyes', 'mp-fyes', { h: 'danger' })}</div>` : ''}</div>`; }).join('');
+  return `<div class="sc-head" style="${hs('places')}" data-t="mp-head"><b>${mk('map', 16)} Places <span style="font-weight:400">${P.length}</span></b></div>${map}
+    ${P.length ? `<div>${rows}</div><div class="sc-small">The purple figure is the average signal at that place.</div>` : '<div class="sc-small" style="font-size:12px">No place noted yet. The first one appears a few minutes after the Mac knows where it is.</div>'}`;
+}
+
+function spotPage() {
+  const pts = S.spotPts, last = pts[pts.length - 1], n = pts.length;
+  const recent = pts.slice(n - 5), before = pts.slice(n - 15, n - 5);
+  const ch = recent.reduce((a, b) => a + b, 0) / recent.length - before.reduce((a, b) => a + b, 0) / before.length;
+  const trend = ch > 2 ? 'better' : ch < -2 ? 'worse' : 'same';
+  const lo = Math.min(Math.min(...pts), -110), hi = Math.max(Math.max(...pts), lo + 20);
+  const y = v => 70 - 3 - (v - lo) / (hi - lo) * 64, bi = pts.indexOf(Math.max(...pts));
+  const line = pts.map((v, i) => `${i ? 'L' : 'M'}${(i / 59 * 600).toFixed(1)} ${y(v).toFixed(1)}`).join('');
+  const clock = i => `12:00:${String(i).padStart(2, '0')}`;
+  const sp = S.speed;
+  const hd = (t, m, h, text) => `<div class="sc-head" style="${hs(h)};border-radius:0"><b style="font-size:14px">${mk(m, 16)} ${t}</b><small style="font-size:12.5px">${text}</small></div>`;
+  const spot = `<div class="sc-card" style="${hs('signal')}" data-t="sp-card">${hd('Best spot', 'signal', 'signal', 'Move the modem slowly around the room. The figure is read every second: higher (nearer zero) is better.')}
+    <div class="sc-cb" style="display:flex;flex-direction:column;gap:6px;padding:8px 12px"><div style="display:flex;align-items:baseline;gap:10px"><span class="sc-spotfig" data-t="sp-fig">${dbm(last)}</span>
+      <span><b style="font-size:16px;color:var(--signal-ink);display:block">${sigWord(last)}</b><span class="sc-small" style="font-size:12.5px">${S.spotBars} bars</span></span>
+      <span class="sc-trend" style="margin-left:14px;color:${trend === 'better' ? 'var(--signal-ink)' : 'var(--win-muted)'}" data-t="sp-trend">${trend === 'better' ? mk('up', 20, 3) + 'Better' : trend === 'worse' ? mk('down', 20, 3) + 'Worse' : '<span style="font-size:16px;font-weight:500">About the same</span>'}</span></div>
+      <svg viewBox="0 0 600 70" preserveAspectRatio="none" style="width:100%;height:60px" aria-hidden="true"><line x1="0" x2="600" y1="69.5" y2="69.5" stroke="currentColor" opacity=".14"/><path d="${line}" fill="none" stroke="var(--signal-ink)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle cx="${bi / 59 * 600}" cy="${y(pts[bi])}" r="3.5" fill="var(--signal-ink)"/></svg>
+      <div class="sc-small" data-t="sp-best">The best reading in this minute: ${dbm(pts[bi])} at ${clock(bi)} – put the modem back there.</div></div></div>`;
+  const speed = `<div class="sc-card" style="${hs('speed')}" data-t="sp-speedcard">${hd('Speed test', 'speed', 'speed', 'Measures the real speed of the mobile internet for about 12 seconds. Each test uses about 10 to 30 MB of your package.')}
+    <div class="sc-cb" style="display:flex;flex-direction:column;gap:6px;padding:8px 12px">${S.speedBusy ? BP('Testing… about 12 seconds', 'noop', 'sp-test', { h: 'speed' }) : B('Test the speed', 'sp-test', 'sp-test', { h: 'speed', mark: 'speed' })}
+      ${sp ? `<div data-t="sp-result"><div style="font-size:22px;font-weight:600;color:var(--speed-ink)">Down ${sp.down} · Up ${sp.up}</div><div class="sc-small">used ${sp.used} · ${sp.at}</div></div>` : ''}</div></div>`;
+  return spot + speed;
+}
+
+/* ---- The windows ---- */
+const SEC = [['graphs', 'Graphs', 'graphs', 'data'], ['map', 'Map', 'map', 'places'], ['messages', 'Messages', 'message', 'messages'], ['code', 'Balance code', 'code', 'messages'], ['newCard', 'New card', 'newCard', 'data'], ['devices', 'Devices', 'devices', 'devices'], ['spot', 'Best spot', 'signal', 'signal']];
+const PAGES = { graphs: graphsPage, map: mapPage, messages: messagesPage, code: codePage, newCard: newCardPage, devices: devicesPage, spot: spotPage };
+function winHTML() {
+  const cur = SEC.find(s => s[0] === S.win);
+  const strip = SEC.map(([k, label, m, h]) => `<button class="${k === S.win ? 'on' : ''}" style="${hs(h)}" data-act="win-${k}" data-t="page-${k}">${mk(m, 13)}${k === 'messages' && unread() ? `${label} ${unread()}` : label}</button>`).join('');
+  return `<div class="sc-win sc-sim" style="${hs(cur[3])}" data-t="win"><div class="sc-tb"><span class="sc-dots"><i data-act="win-close"></i><i></i><i></i></span><span class="sc-ttl">SimCard window</span></div>
+    <div class="sc-strip" data-t="strip">${strip}</div><div class="sc-wpage" data-t="wpage">${PAGES[S.win]()}</div>
+    <div class="sc-wbot"><span class="w">${esc(S.work || S.problem || '')}</span>${BP('Settings', 'win-settings', 'win-settings', { mark: 'gear' })}${B('Done', 'win-close', 'windone')}</div></div>`;
+}
+
+/* ---- Settings ---- */
+const SIGNS = [
+  ['simBlue', 'Blue SIM card in the menu bar', 'The mobile internet is up and nothing needs you.'],
+  ['simAmber', 'Amber SIM card in the menu bar', 'Something needs you: battery low, 80 % of the package used, the package ends in 3 days or less, the password missing or wrong, or the SIM card not ready. Rest the pointer on it to read what.'],
+  ['simGrey', 'Grey SIM card in the menu bar', 'No mobile internet, or the modem does not answer.'],
+  ['simBolt', 'Lightning bolt in the SIM card', 'The modem is charging. The card keeps its colour: blue, amber or grey.'],
+  ['data', 'Blue', 'Data, the package and the internet. The main button and the app’s own tile are blue too.'],
+  ['signal', 'Purple', 'Signal.'], ['battery', 'Green', 'The modem’s battery.'], ['speed', 'Pink', 'Speed.'], ['devices', 'Orange', 'Devices connected to the modem, and the Wi-Fi.'],
+  ['messages', 'Indigo', 'Text messages and balance codes.'], ['places', 'Brown', 'Places.'], ['need', 'Golden yellow (amber)', 'Something needs you.'], ['danger', 'Red', 'Turning off, deleting, forgetting, or a package that is over.'],
+  ['grey', 'Grey', 'Off, or not known.'],
+  ['dotNew', 'Indigo dot with “new”', 'A text message you have not read yet.'],
+  ['bar', 'Slim bar on the data card', 'How much of the package is left. It gets shorter as you use data.'],
+  ['level', 'Dashed line in a graph', 'A level to look at: an even share of the package for one day, or “good” and “weak” for the signal.'],
+  ['gap', 'Gap and “no readings” in a graph', 'The app had no readings for that time: the Mac slept or the app was off.'],
+  ['full', 'A button in full colour', 'The main thing to do, or a switch that is on (Internet is on, Wi-Fi is on).'],
+  ['pale', 'A pale button', 'Another thing to do, or a switch that is off.'],
+  ['pin', 'Brown pin on the map', 'A place where the Mac used the modem. The more data, the bigger the pin.'],
+  ['ring', 'Ring around a pin', 'The place the Mac is at now (“here now”).'],
+  ['amberbar', 'Amber bar in “Data used”', 'Today has used more than a day may use so the package lasts to its last day. Only today’s bar can be amber.'],
+  ['dbm', 'Purple dBm figure on the map', 'The average signal at that place, for example −105 dBm.'],
+  ['better', '“Better” with an arrow up (purple)', 'In Best spot: the signal of the last 5 seconds is more than 2 dBm higher than before.'],
+  ['worse', '“Worse” with an arrow down (grey)', 'In Best spot: the signal of the last 5 seconds is more than 2 dBm lower than before.'],
+  ['same', '“About the same” (grey words, no arrow)', 'In Best spot: the signal moved by 2 dBm or less.'],
+  ['english', 'The indigo word “English”', 'The line under a Spanish text is its translation, made on this Mac.'],
+  ['tiles', 'The tiles on the New card page', 'Each small tile has its own colour (blue, olive, plum, slate, mustard) only to tell the tiles apart. Those colours mean nothing more.'],
+  ['orbar', 'Slim orange bar in “Data today”', 'How much data a device used today, against the device that used most.'],
+];
+const sim = (c) => `<svg viewBox="5.5 1.5 14 21" style="width:11px;height:16px;color:${c}"><path d="${MK.sim}"/></svg>`;
+const swatch = k => ({
+  simBlue: sim('var(--data-ink)'), simAmber: sim('var(--need-ink)'), simGrey: sim('var(--sc-grey)'),
+  simBolt: `<svg viewBox="5.5 1.5 14 21" style="width:11px;height:16px;color:var(--data-ink)"><path d="${MK.simc}"/></svg>`,
+  better: `<svg viewBox="0 0 24 24" style="color:var(--signal-ink);stroke-width:3"><path d="${MK.up}"/></svg>`, worse: `<svg viewBox="0 0 24 24" style="color:var(--sc-grey);stroke-width:3"><path d="${MK.down}"/></svg>`,
+  dbm: '<span style="font-size:9px;font-weight:600;color:var(--signal-ink);background:color-mix(in srgb,var(--signal-ink) 16%,transparent);border-radius:8px;padding:0 4px">−105</span>',
+  same: '<span style="font-size:9px;color:var(--sc-grey)">same</span>', english: '<span style="font-size:10px;font-weight:600;color:var(--messages-ink)">English</span>',
+  tiles: '<span style="display:flex;gap:2px"><u style="background:var(--data-ink);width:6px;height:6px"></u><u style="background:var(--olive-ink);width:6px;height:6px"></u><u style="background:var(--plum-ink);width:6px;height:6px"></u><u style="background:var(--slate-ink);width:6px;height:6px"></u><u style="background:var(--mustard-ink);width:6px;height:6px"></u></span>', orbar: '<s style="background:var(--devices-fill);height:5px;width:28px;border-radius:3px"></s>',
+  data: '<u style="background:var(--data-ink)"></u>', signal: '<u style="background:var(--signal-ink)"></u>', battery: '<u style="background:var(--battery-ink)"></u>', speed: '<u style="background:var(--speed-ink)"></u>',
+  devices: '<u style="background:var(--devices-ink)"></u>', messages: '<u style="background:var(--messages-ink)"></u>', places: '<u style="background:var(--places-ink)"></u>', need: '<u style="background:var(--need-ink)"></u>',
+  danger: '<u style="background:var(--danger-ink)"></u>', grey: '<u style="background:var(--sc-grey)"></u>',
+  dotNew: '<u style="background:var(--messages-ink);width:9px;height:9px"></u>', bar: '<s style="background:var(--data-fill);height:6px;width:28px;border-radius:3px"></s>',
+  level: '<s style="height:0;border-top:1px dashed var(--data-ink);width:28px;border-radius:0"></s>', gap: '<span style="font-size:9px;color:var(--win-muted)">no readings</span>',
+  full: '<s style="background:var(--data-fill)"></s>', pale: '<s style="background:color-mix(in srgb,var(--data-ink) 14%,transparent)"></s>',
+  pin: '<u style="background:var(--places-fill);width:12px;height:12px;border:1.5px solid #fff;box-shadow:0 0 0 .5px #999"></u>', ring: '<u style="border:2px solid var(--places-fill);background:none"></u>',
+  amberbar: '<s style="background:var(--need-fill);width:8px;height:14px;border-radius:4px"></s>',
+})[k];
+const GUIDE = [
+ [
+  "What this app is for",
+  "AMS SimCard Menu keeps full control of your mobile SIM-card modem from the menu bar of the Mac."
+ ],
+ [
+  "The menu bar",
+  "You see one small icon and nothing beside it: the hand-drawn SIM card."
+ ],
+ [
+  "The panel",
+  "At the top are the small blue app tile, the name, the version and the gear button for Settings."
+ ],
+ [
+  "The data card and how the app counts",
+  "The blue card says, for example, \"Data left 41.2 GB of 100 GB\"."
+ ],
+ [
+  "The four tiles",
+  "Under the data card are four tiles."
+ ],
+ [
+  "The four buttons",
+  "\"Internet is on\" or \"Internet is off\": one click switches the mobile internet."
+ ],
+ [
+  "Messages",
+  "The page \"Messages\" shows the text messages that are in the modem: who wrote, the text, the date."
+ ],
+ [
+  "English texts",
+  "Under a text from Vodafone, and under other incoming texts that read as Spanish, the Messages page shows a line that starts with the indigo word \"English\" and the translation."
+ ],
+ [
+  "Balance code",
+  "A balance code is a short code such as *134# that you send to the operator."
+ ],
+ [
+  "Vodafone’s texts",
+  "Vodafone Spain writes to the card in Spanish, always in the same few forms."
+ ],
+ [
+  "New card: every 28 days",
+  "Topping up online never worked, so the plan is a new card every 28 days."
+ ],
+ [
+  "Graphs",
+  "The page \"Graphs\" has five cards."
+ ],
+ [
+  "Map and places",
+  "The modem has no GPS."
+ ],
+ [
+  "Best spot",
+  "Best spot helps you put the modem where the signal is best."
+ ],
+ [
+  "Speed test",
+  "Under Best spot is the Speed test, in pink."
+ ],
+ [
+  "Devices",
+  "The page \"Devices\" lists what is connected to the modem right now (read once a minute)."
+ ],
+ [
+  "Notices",
+  "The Mac shows a notice for the things on the seven switches in Settings. Each notice is told once."
+ ],
+ [
+  "Reconnect by itself",
+  "When the internet has been down for 60 seconds and you did not switch it off yourself, the app asks the modem to connect."
+ ],
+ [
+  "When the modem hangs",
+  "Sometimes the modem says it is connected, but nothing comes through."
+ ],
+ [
+  "PARAGON",
+  "Two days before the card ends, the app can put one task into PARAGON’s Inbox:"
+ ],
+ [
+  "For Deck Mate",
+  "With every reading the app writes a small file, now.json, in its own folder on this Mac."
+ ],
+ [
+  "First start",
+  "Open Settings (the gear in the panel) and type the modem’s password once."
+ ],
+ [
+  "Settings",
+  "Open Settings with the gear button in the panel."
+ ],
+ [
+  "The password and what stays on this Mac",
+  "The modem’s password is kept in the Mac’s keychain, nowhere else."
+ ],
+ [
+  "A place in sight",
+  "A new menu bar item can land behind the notch when the bar is full."
+ ],
+ [
+  "Good to know: the limits",
+  "Five wrong passwords lock the modem’s login for five minutes."
+ ]
+];
+const NEWS = [
+  ['0.2', 'Vodafone’s texts fill in your package; past cards with prices; too much data today; data per hour; data today for each device; your week on Sunday evening; Best spot and a speed test; English under Spanish texts; restart the modem when it hangs; a PARAGON task for new card day.'],
+  ['0.1.3', 'The SIM card in the menu bar shows a small lightning bolt while the modem is charging.'],
+  ['0.1.2', 'The SIM card in the menu bar is a tad smaller, with less room around it and a lighter line.'],
+  ['0.1.1', 'The first look at a real modem. Each device is shown once, so the panel and the Devices page say the same number.'],
+  ['0.1', 'New app: AMS SimCard Menu, a Mac menu bar app with no Dock icon. It keeps full control of your mobile SIM-card modem and counts the data and the days of your package.'],
+];
+const tg = (key, label, on, h = 'data') => `<div class="sc-trow" data-t="sw-${key}"><span style="flex:1">${esc(label)}</span><button class="sc-sw ${on ? 'on' : ''}" style="${hs(h)}" data-act="sw" data-k="${key}" role="switch" aria-checked="${on}" aria-label="${esc(label)}"></button></div>`;
+function settingsPage() {
+  if (S.spage === 'guide') return `<div class="sc-gd" style="display:flex;flex-direction:column;gap:10px">${GUIDE.map(([t, b]) => `<div><h5>${esc(t)}</h5><p>${esc(b)}</p></div>`).join('')}
+    <div data-t="signs"><h5>Signs in this app</h5><div style="display:flex;flex-direction:column;gap:6px;margin-top:4px">${SIGNS.map(([k, n, m]) => `<div class="sc-sign"><i>${swatch(k)}</i><span><b style="font-weight:600">${esc(n)}</b>: ${esc(m)}</span></div>`).join('')}</div></div>
+    <small class="sc-small">Here only the first line of each part. The real guide gives every part in full, in plain words.</small></div>`;
+  if (S.spage === 'news') return `<div class="sc-nw" style="display:flex;flex-direction:column;gap:10px" data-t="newslist">${NEWS.map(([v, t]) => `<div><h5>${v} · 27 Nov 2026</h5><p>– ${esc(t)}</p></div>`).join('')}<small class="sc-small">The real list gives every change of every version, newest first, with what was before and what is now.</small></div>`;
+  const s = pkgState(), sw = S.sw;
+  const login = !S.pwSet ? ['No password typed yet.', 'need'] : S.loggedNote ? ['Logged in to the modem.', 'data'] : ['Logged in to the modem.', 'data'];
+  return `<div class="sc-sec" style="${hs('data')}" data-t="sec-modem"><h5>The modem</h5>
+      <div class="sc-frow"><label style="width:70px">Address</label><input class="sc-in" style="width:170px" value="192.168.188.1" aria-label="Address"></div>
+      <div class="sc-frow"><label style="width:70px">Password</label><input class="sc-in" type="password" style="width:170px" placeholder="${S.pwSet ? 'kept in the keychain' : 'the modem’s password'}" data-f="pw" data-t="pw" value="${esc(S.f.pw)}">${B('Save', 'pw-save', 'pw-save')}</div>
+      <div style="font-weight:500;font-size:12.5px;color:var(--${login[1]}-ink)" data-t="loginline">${login[0]}</div>
+      <small>It is the password you type on the modem’s own page. It is kept in this Mac’s keychain, and the app only sends it to the modem. The app tries a password once: five wrong tries lock the modem’s login for five minutes.</small>
+      ${S.pwSet ? `<div>${BP('Forget the password', 'pw-forget', 'pw-forget', { h: 'danger' })}</div>` : ''}</div>
+    <div class="sc-sec" style="${hs('data')}" data-t="sec-package"><h5>The package</h5><div style="font-size:12.5px">${S.pkg.size > 0 ? fmtSize(S.pkg.size) : 'No size set'} · ${S.pkg.days} days · ${esc(packageLine())}</div><div>${BP('Change it under New card', 'set-newcard', 'set-newcard', { mark: 'newCard' })}</div></div>
+    <div class="sc-sec" style="${hs('need')}" data-t="sec-notices"><h5>Notices</h5>${tg('battery', 'Modem battery low', sw.battery)}${tg('data', 'Data nearly used, and used up', sw.data)}${tg('internet', 'Mobile internet lost, and back', sw.internet)}${tg('message', 'New text message', sw.message)}${tg('card', 'New card soon', sw.card)}${tg('today', 'Much data today', sw.today)}${tg('week', 'Your week on Sunday evening', sw.week)}
+      <small>Battery: at 20 % and not charging. Data: at 80 % and at 100 % of the package. Internet: after one minute without it. New card: 3 days before the package ends, and on its last day. Today: when today goes over what a day may use so the card lasts. Week: Sunday from 19:00.</small></div>
+    <div class="sc-sec" style="${hs('data')}" data-t="sec-reconnect"><h5>Reconnect by itself</h5>${tg('reconnect', 'Reconnect when the internet drops', sw.reconnect)}<small>After 60 seconds without internet the app asks the modem to connect, at most every 5 minutes. Never after you switched the internet off yourself.</small></div>
+    <div class="sc-sec" style="${hs('data')}" data-t="sec-stuck"><h5>When the modem hangs</h5>${tg('stuck', 'Restart the modem when it hangs', sw.stuck)}<small>When the modem says it is connected but for 3 minutes things go out and nothing comes back, the app restarts it, at most once in 30 minutes, and tells you.</small></div>
+    <div class="sc-sec" style="${hs('para')}" data-t="sec-paragon"><h5>PARAGON</h5>${tg('paragon', 'New card day as a task', sw.paragon, 'para')}<small>Two days before the card ends, the task “Buy a new Vodafone SIM card” goes into PARAGON’s Inbox. PARAGON files it when it next opens. Nothing else in PARAGON is touched.</small></div>
+    <div class="sc-sec" style="${hs('places')}" data-t="sec-places"><h5>Places</h5>${tg('places', 'Note places', S.placesOn, 'places')}<small>The Mac notes where it is while it uses this modem, for the Map. Places stay on this Mac. The name of a new place is asked from Apple’s maps.</small></div>
+    <div class="sc-sec" style="${hs('signal')}" data-t="sec-network"><h5>The SIM card’s network</h5>${loggedIn() ? `${tg('roaming', 'Allow roaming (using the card outside its own country)', sw.roaming, 'signal')}
+      <div class="sc-trow"><span>Network</span>${[['auto', 'Automatic'], ['4g', '4G only'], ['3g', '3G only']].map(([k, l]) => `<button class="sc-b${S.net === k ? ' f' : ''}" style="${hs('signal')}" data-act="net" data-k="${k}">${l}</button>`).join('')}</div>
+      <small>The button in full colour is the modem’s choice now. Changing it takes the internet away for a few seconds.</small>` : '<small>Shown once the app is logged in to the modem.</small>'}</div>
+    <div class="sc-sec" style="${hs('data')}" data-t="sec-login">${tg('login', 'Open at login', sw.login)}<small>While this is on, the app also comes back by itself if it ever stops unexpectedly.</small></div>`;
+}
+function settingsHTML() {
+  const tabs = [['settings', 'Settings', 'data'], ['guide', 'How it works', 'guide'], ['news', 'What’s new', 'news']].map(([k, l, h]) => `<button class="${S.spage === k ? 'on' : ''}" style="${hs(h)}" data-act="spage" data-p="${k}" data-t="tab-${k}">${l}</button>`).join('');
+  return `<div class="sc-win sc-set" data-t="settings"><div class="sc-tb"><span class="sc-dots"><i data-act="close-settings"></i><i></i><i></i></span><span class="sc-ttl">AMS SimCard Menu</span></div>
+    <div class="sc-sh">${tile(26)}<b>AMS SimCard Menu</b><span>0.2</span></div><div class="sc-tabs">${tabs}</div>
+    <div class="sc-pane">${settingsPage()}</div>
+    <div class="sc-sfoot">Version 0.2 (5)<span class="sc-sp"></span>${BP('Quit AMS SimCard Menu', 'noop', 'quit')}${B('Done', 'close-settings', 'done')}</div></div>`;
+}
+
+/* ---- The whole stage ---- */
+function renderStage() {
+  const st = document.getElementById('stage'), pane = st.querySelector('.sc-pane'), wp = st.querySelector('.sc-wpage');
+  const keep = pane ? pane.scrollTop : 0, keepW = wp ? wp.scrollTop : 0;
+  const look = lookOf();
+  const bar = `<div class="sc-mbar"><b>Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span class="sc-sp"></span>
+      <button class="sc-item ${S.panel ? 'open' : ''}" data-act="item" data-t="item" aria-label="AMS SimCard Menu, ${look === 'fine' ? 'blue SIM card' : look === 'amber' ? 'amber SIM card' : 'grey SIM card'}${S.charging ? ', charging' : ''}">${barMark(look, S.charging)}<span class="sc-tip">${esc(hoverWords()).replace(/\n/g, '<br>')}</span></button>
+      <span>Fri 12 Mar&nbsp; 12:00</span></div>`;
+  const menu = S.menu ? `<div class="sc-menu" data-t="menu"><button data-act="m-open" data-t="m-open">Open the SimCard window</button><button data-act="m-read" data-t="m-read">Read the modem now</button><hr><button data-act="m-settings" data-t="m-settings">Settings…</button></div>` : '';
+  const practice = S.practice.length ? `<div class="sc-practice" data-t="practice"><small>Practice box. It is not in the real app. It stands in for things that happen on your Mac or around the modem.</small>${S.practice.map(k => `<button data-act="p-${k}" data-t="p-${k}">${PRACTICE[k]()}</button>`).join('')}</div>` : '';
+  st.innerHTML = `${bar}${menu}${S.panel ? panelHTML() : ''}${S.win ? winHTML() : ''}${S.settings ? settingsHTML() : ''}${practice}${S.toast ? `<div class="sc-toast">${esc(S.toast)}</div>` : ''}`;
+  const np = st.querySelector('.sc-pane'); if (np) np.scrollTop = keep;
+  const nw = st.querySelector('.sc-wpage'); if (nw) nw.scrollTop = keepW;
+  markTarget();
+}
+function toast(t) { S.toast = t; renderStage(); clearTimeout(toast.h); toast.h = setTimeout(() => { S.toast = ''; renderStage(); }, 2600); }
+const openWin = k => { set({ panel: false, menu: false, win: k, write: false, form: null, delAsk: null, edit: null }); renderStage(); emit('win-open', k); };
+const stage = document.getElementById('stage');
+
+/* ---- Events ---- */
+stage.addEventListener('contextmenu', ev => { if (ev.target.closest('.sc-item')) { ev.preventDefault(); set({ panel: false, menu: true }); renderStage(); emit('menu'); } });
+stage.addEventListener('mouseover', ev => {
+  if (ev.target.closest('.sc-item')) emit('hover');
+  const bs = ev.target.closest('[data-t="g-data-bars"]'), b = ev.target.closest('.sc-bar') || (bs && { dataset: { i: 6 } }), hb = ev.target.closest('.sc-hbar');
+  if (b) { const i = +b.dataset.i, el = document.getElementById('gh-data'); if (el) el.textContent = `${dayWords(i)} · ${fmtData(i === 15 ? todayGB() : DAY[i])}`; emit('bar', i); }
+  if (hb) { const i = +hb.dataset.i, hh = ((12 + i - 23) % 24 + 24) % 24, el = document.getElementById('gh-hours'); if (el) el.textContent = `${String(hh).padStart(2, '0')}:00–${String((hh + 1) % 24).padStart(2, '0')}:00 · ${fmtData(HOURS[i])}`; emit('hour', i); }
+});
+stage.addEventListener('mouseout', ev => { const b = ev.target.closest('.sc-bar'), hb = ev.target.closest('.sc-hbar');
+  if (b) { const el = document.getElementById('gh-data'); if (el) el.textContent = S.dayHead; }
+  if (hb) { const el = document.getElementById('gh-hours'); if (el) el.textContent = `Data per hour · ${fmtData(todayGB())} today`; } });
+stage.addEventListener('input', ev => {
+  const f = ev.target.dataset && ev.target.dataset.f; if (!f) return;
+  S.f[f] = ev.target.value;
+  if (f === 'text') { const c = document.getElementById('sc-count'); if (c) c.textContent = countLine(); }
+  emit('typing', { f, v: ev.target.value });
+});
+const dayWords = i => { const wd = ['Thu', 'Fri', 'Sat', 'Sun', 'Mon', 'Tue', 'Wed'][i % 7], d = 25 + i; return d > 28 ? `${wd} ${d - 28} Mar` : `${wd} ${d} Feb`; };
+const num = t => { const c = String(t).trim().replace(',', '.'); const v = Number(c); return c !== '' && isFinite(v) && v >= 0 ? v : null; };
+const addDay = (s) => s;
+
+stage.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-act]');
+  if (S.menu && !ev.target.closest('.sc-menu') && !(el && el.dataset.act === 'item')) { S.menu = false; renderStage(); }
+  if (!el) {
+    if (S.panel && !ev.target.closest('.sc-panel, .sc-practice')) { S.panel = false; S.asking = null; renderStage(); emit('panel-close'); }
+    return; }
+  const a = el.dataset.act, id = el.dataset.id, k = el.dataset.k;
+  if (a.startsWith('win-') && !['win-close', 'win-settings', 'win-code'].includes(a)) { openWin(a.slice(4)); return; }
+  switch (a) {
+    case 'item': if (ev.ctrlKey) { set({ panel: false, menu: true }); renderStage(); emit('menu'); break; }
+      set({ panel: !S.panel, menu: false, asking: null }); renderStage(); emit(S.panel ? 'panel-open' : 'panel-close'); break;
+    case 'gear': case 'm-settings': case 'notice-settings': set({ panel: false, menu: false, settings: true, spage: 'settings' }); renderStage(); emit('settings'); break;
+    case 'm-open': openWin('graphs'); break;
+    case 'm-read': set({ menu: false }); toast('The modem is read now (practice copy)'); emit('read-now'); break;
+    case 'tile': openWin(k); break;
+    case 'link': openWin(k); break;
+    case 'internet': S.internet = !S.internet; S.offByYou = !S.internet; S.work = S.internet ? 'Connecting…' : 'Disconnecting…'; renderStage(); emit('internet', S.internet);
+      later(() => { S.work = ''; renderStage(); }, 1400); break;
+    case 'wifi': S.wifi = !S.wifi; S.work = 'Switching Wi-Fi…'; renderStage(); emit('wifi', S.wifi); later(() => { S.work = ''; renderStage(); }, 1400); break;
+    case 'ask-restart': S.asking = 'restart'; renderStage(); emit('ask', 'restart'); break;
+    case 'ask-off': S.asking = 'off'; renderStage(); emit('ask', 'off'); break;
+    case 'confirm-cancel': S.asking = null; renderStage(); emit('ask-cancel'); break;
+    case 'confirm-do': { const rs = S.asking === 'restart'; S.asking = null; S.work = rs ? 'Restarting the modem…' : 'Turning the modem off…'; renderStage(); emit(rs ? 'restart-do' : 'off-do');
+      later(() => { S.work = ''; if (!rs) { S.unreachable = true; S.offByYou = true; } renderStage(); }, 2200); break; }
+    case 'spage': S.spage = el.dataset.p; renderStage(); emit('tab', S.spage); break;
+    case 'close-settings': S.settings = false; renderStage(); emit('settings-close'); break;
+    case 'win-close': S.win = null; renderStage(); emit('win-close'); break;
+    case 'win-settings': set({ settings: true, spage: 'settings' }); renderStage(); emit('settings'); break;
+    case 'win-code': openWin('code'); break;
+    case 'set-newcard': set({ settings: false }); openWin('newCard'); break;
+    case 'sw': { const key = el.dataset.k;
+      if (key === 'places') S.placesOn = !S.placesOn; else S.sw[key] = !S.sw[key];
+      renderStage(); emit('sw', { k: key, on: key === 'places' ? S.placesOn : S.sw[key] }); break; }
+    case 'net': S.net = k; renderStage(); emit('net', k); break;
+    case 'pw-save': if (!S.f.pw) { toast('Type the password first (practice copy)'); break; } S.pwSet = true; S.f.pw = ''; S.loggedNote = true; renderStage(); emit('pw-saved'); break;
+    case 'pw-forget': S.pwSet = false; renderStage(); emit('pw-forgot'); break;
+    /* messages */
+    case 'msg-read': { const m = S.msgs.find(x => x.id === id); if (m && m.unread) { m.unread = false; renderStage(); emit('read', id); } break; }
+    case 'msg-write': S.write = true; S.sent = ''; S.hint = ''; renderStage(); emit('write-open'); break;
+    case 'msg-reread': renderStage(); toast('Reading the messages again (practice copy)'); emit('reread'); break;
+    case 'msg-cancel': S.write = false; S.hint = ''; S.sent = ''; S.f.to = ''; S.f.text = ''; renderStage(); emit('write-close'); break;
+    case 'msg-send': if (!S.f.to.trim()) { S.hint = 'Type the number first.'; renderStage(); break; } if (!S.f.text) { S.hint = 'Type the text first.'; renderStage(); break; }
+      S.msgs.unshift({ id: 'n' + S.msgs.length, from: S.f.to.trim(), when: 'Fri 12 Mar 12:00', text: S.f.text, unread: false, incoming: false }); S.f.text = ''; S.hint = ''; S.sent = 'sent'; renderStage(); emit('sent'); break;
+    case 'del-ask': S.delAsk = id; renderStage(); emit('del-ask', id); break;
+    case 'del-cancel': S.delAsk = null; renderStage(); emit('del-cancel'); break;
+    case 'del-yes': S.msgs = S.msgs.filter(m => m.id !== S.delAsk); S.delAsk = null; renderStage(); emit('deleted'); break;
+    /* codes */
+    case 'code-ready': case 'code-send': case 'code-before': { let c = el.dataset.code;
+      if (a === 'code-send') { c = S.f.code.trim(); if (!c) { S.codeHint = 'Type a code first.'; renderStage(); break; } }
+      S.codeHint = ''; S.f.code = c; if (a !== 'code-ready') { S.before = [c, ...S.before.filter(x => x !== c)].slice(0, 10); }
+      S.codeBusy = true; S.codeAnswer = null; S.codeMenu = false; renderStage(); emit('code-send', c);
+      later(() => { S.codeBusy = false;
+        if (c === '*134#') S.codeAnswer = 'Your balance is 4.20 EUR. Your package: 41.2 GB left, valid until 24.03.';
+        else if (c === '*131#') S.codeAnswer = 'You have 41.2 GB of data left, valid until 24.03.';
+        else { S.codeAnswer = '1 Balance · 2 Data left · 3 Offers. Answer with a number.'; S.codeMenu = true; }
+        renderStage(); emit('code-answer', S.codeMenu ? 'menu' : 'plain'); }, 1100); break; }
+    case 'code-reply': if (!S.f.reply.trim()) { S.codeHint = 'Type your reply first.'; renderStage(); break; } S.codeHint = ''; S.f.reply = ''; S.codeBusy = true; S.codeMenu = false; renderStage();
+      later(() => { S.codeBusy = false; S.codeAnswer = 'Your balance is 4.20 EUR.'; renderStage(); emit('code-answer', 'plain'); }, 1000); break;
+    case 'code-end': S.codeMenu = false; renderStage(); emit('code-end'); break;
+    /* new card */
+    case 'nc-start': case 'nc-change': { const start = a === 'nc-start'; S.form = start ? 'start' : 'change'; S.fHint = '';
+      S.f.size = String(S.pkg.size); S.f.days = start ? '28' : String(S.pkg.days); S.f.used = '0'; S.f.price = start ? '' : (S.pkg.cost != null ? S.pkg.cost.toFixed(2) : ''); renderStage(); emit(start ? 'form-start' : 'form-change'); break; }
+    case 'nc-cancel': S.form = null; S.fHint = ''; renderStage(); emit('form-cancel'); break;
+    case 'nc-save': { const size = num(S.f.size), days = parseInt(String(S.f.days).trim(), 10), used = num(S.f.used), pr = String(S.f.price).trim();
+      if (size == null) { S.fHint = 'Package size: type a number of GB, or 0.'; renderStage(); break; }
+      if (!(days >= 1) || String(days) !== String(S.f.days).trim()) { S.fHint = 'Valid for: type a whole number of days, 1 or more.'; renderStage(); break; }
+      if (used == null) { S.fHint = 'Already used: type a number of GB, or 0.'; renderStage(); break; }
+      let cost = null; if (pr) { cost = num(pr); if (cost == null) { S.fHint = 'Price: type a number of euros, or leave it empty.'; renderStage(); break; } }
+      const starting = S.form === 'start';
+      if (starting) { const old = S.pkg; S.past.unshift({ r: '25 Feb – 11 Mar', size: old.size, used: old.used, cost: old.cost, plan: old.plan });
+        S.pkg = { size, days, dayNum: 1, used, start: 'Fri 12 Mar', end: days === 28 ? 'Thu 8 Apr' : `in ${days} days`, cost: cost > 0 ? cost : null, plan: null, texts: S.pkg.texts }; S.textNotes = []; }
+      else { Object.assign(S.pkg, { size, days, used: used, cost: cost > 0 ? cost : null }); }
+      S.form = null; S.fHint = ''; renderStage(); emit('saved', starting ? 'start' : 'change'); break; }
+    case 'nc-modem': toast('Your browser opens the modem’s own page (practice copy)'); emit('modem-page'); break;
+    /* devices */
+    case 'hw': S.hw = S.hw.includes(id) ? S.hw.filter(x => x !== id) : [...S.hw, id]; renderStage(); emit('hw', S.hw.includes(id)); break;
+    case 'dv-reread': renderStage(); toast('The modem is asked again (practice copy)'); emit('dv-reread'); break;
+    /* map */
+    case 'mp-on': S.placesOn = true; renderStage(); emit('places-on'); break;
+    case 'mp-row': S.centred = S.places[+el.dataset.i].name; renderStage(); toast(`The map centres on ${S.centred} (practice copy)`); emit('centre', S.centred); break;
+    case 'mp-all': S.centred = ''; renderStage(); toast('All places fit on the map (practice copy)'); emit('show-all'); break;
+    case 'mp-rename': S.edit = { i: +el.dataset.i, kind: 'rename' }; S.f.draft = S.places[+el.dataset.i].name; renderStage(); emit('rename-open'); break;
+    case 'mp-rcancel': S.edit = null; renderStage(); emit('rename-cancel'); break;
+    case 'mp-rsave': { const nm = S.f.draft.trim(); S.places[S.edit.i].name = nm; S.edit = null; renderStage(); emit('renamed', nm); break; }
+    case 'mp-forget': S.edit = { i: +el.dataset.i, kind: 'forget' }; renderStage(); emit('forget-ask'); break;
+    case 'mp-fcancel': S.edit = null; renderStage(); emit('forget-cancel'); break;
+    case 'mp-fyes': S.places.splice(S.edit.i, 1); S.edit = null; renderStage(); emit('forgot'); break;
+    /* best spot */
+    case 'sp-test': if (S.speedBusy) break; S.speedBusy = true; S.speed = null; renderStage(); emit('speed-start');
+      later(() => { S.speedBusy = false; S.speed = { down: '12 Mbit/s', up: '3.1 Mbit/s', used: '21 MB', at: '12:00' }; renderStage(); emit('speed-done'); }, 1800); break;
+    /* practice */
+    case 'p-charge': S.charging = true; renderStage(); emit('charging'); break;
+    case 'p-better': case 'p-worse': { const up = a === 'p-better', last = S.spotPts[59], add = Array.from({ length: 12 }, (_, i) => Math.round(last + (up ? 1 : -1) * (i + 1) * (up ? 1 : 1.2)));
+      S.spotPts = S.spotPts.slice(12).concat(add); S.spotBars = up ? 4 : 2; renderStage(); emit(up ? 'better' : 'worse'); break; }
+    case 'p-rclick': set({ panel: false, menu: true }); renderStage(); emit('menu'); break;
+    case 'p-over': S.overToday = true; renderStage(); emit('over'); break;
+    case 'p-lowbat': S.battery = 14; S.charging = false; renderStage(); emit('lowbat'); break;
+    default: break;
+  }
+});
+document.addEventListener('keydown', ev => {
+  if (ev.key !== 'Escape') return;
+  if (S.menu) { S.menu = false; renderStage(); }
+  else if (S.asking) { S.asking = null; renderStage(); emit('ask-cancel'); }
+  else if (S.settings) { S.settings = false; renderStage(); emit('settings-close'); }
+  else if (S.win) { S.win = null; renderStage(); emit('win-close'); }
+  else if (S.panel) { S.panel = false; renderStage(); emit('panel-close'); }
+});
+
+/* ---------- Lessons (see → try → check). Every step's setup resets what that step needs. ---------- */
+const PANEL = { panel: true };
+const WIN = k => ({ win: k });
+const LESSONS = [
+  { title: 'The mark in the menu bar', icon: 'sim', steps: [
+    { kind: 'look', head: 'One small icon, blue', text: 'The hand-drawn SIM card, drawn small. Nothing stands beside it: no number and no words. The colour is the whole message. Blue means the mobile internet is up and nothing needs you. The app has no Dock icon.', target: 'item', setup: () => scene({}) },
+    { kind: 'look', head: 'Amber', text: 'Amber (the app’s guide also calls it golden yellow) means something needs you: the modem’s battery low (20 % or less, or 1 bar of 4 or none) and not charging, 80 % of the package used (or all of it), the package ending in 3 days or less (or over), more data used today than a day may use, a missing or wrong modem password, or a SIM card that is not ready. Here the battery is low.', target: 'item', setup: () => scene({ battery: 14 }) },
+    { kind: 'look', head: 'Grey', text: 'Grey means there is no mobile internet, or the modem does not answer. If something needs you at the same time, the mark is amber, because that is the more useful word. Here the modem does not answer.', target: 'item', setup: () => scene({ unreachable: true }) },
+    { kind: 'try', head: 'Point at the mark', text: 'Rest the pointer on the SIM card and wait a moment.', target: 'item', setup: () => scene({}), wait: 'hover', robot: { type: 'hover' }, ok: 'It says it in words: what needs you or why it is grey, then the network and the bars, the battery, how much data is left and the day of the package. Here nothing needs you, so it starts with “4G · 3 bars”.' },
+    { kind: 'try', head: 'The lightning bolt', text: 'While the modem charges, a small lightning bolt stands in the card where the chip is. In the practice box, press “Plug the modem into its charger”.', hint: 'Your own modem gives no battery level while it charges, so its words say “Modem charging”. The sample modem here has a level.', target: 'p-charge', setup: () => scene({ practice: ['charge'] }), wait: 'charging', ok: 'The bolt stands where the chip was, and the card is still blue. The colour keeps its own meaning; the bolt only adds “charging”.' },
+    { kind: 'try', head: 'Click the mark', text: 'Click the SIM card.', target: 'item', setup: () => scene({}), wait: 'panel-open', ok: 'The panel opens under the mark. The next chapter walks through it.' },
+    { kind: 'try', head: 'Right-click the mark', text: 'Right-click the mark, or hold the control key and click it.', hint: 'The practice box has a button if you have no right button.', target: 'item', setup: () => scene({ practice: ['rclick'] }), wait: 'menu', robot: { type: 'rclick' }, ok: 'A short menu: “Open the SimCard window”, “Read the modem now” and “Settings…”, with a line between the second and the third.' },
+    { kind: 'try', head: 'Open the SimCard window', text: 'Choose “Open the SimCard window” in the menu.', target: 'm-open', setup: () => scene({ menu: true }), wait: 'win-open', when: d => d === 'graphs', ok: 'The SimCard window opens on the Graphs page. It has seven pages behind a strip of buttons along the top.' },
+    { kind: 'check', head: 'Quick check', text: 'The SIM card in the menu bar is amber. What does that mean?', answers: ['Something needs you; rest the pointer on it to read what', 'The mobile internet is off', 'The modem is charging'], right: 0, ok: 'Right. Grey is off or no answer, and a bolt in the card is charging. Amber is the only colour that asks for you.', setup: () => scene({ battery: 14 }) },
+  ]},
+  { title: 'The panel', icon: 'panel', steps: [
+    { kind: 'look', head: 'The top line and the data card', text: 'The small blue app tile, “AMS SimCard Menu”, the version, and the gear for Settings. Then the data card: “Data left 41.2 GB of 100 GB”, a slim bar that gets shorter as you use data, and “Day 16 of 28 · 3.2 GB a day”. The 3.2 GB is what you can use each day, today included, so the rest lasts to the last day. While the panel or the window is open the app reads the modem every 5 seconds; otherwise every 15.', target: 'dcard', setup: () => scene(PANEL) },
+    { kind: 'look', head: 'When the days are over', text: 'When the 28 days are over, the card turns red and says “The 28 days are over”. If you have not typed a package size, the card says “Data used” and only counts, with the line “No package size set. Set it under New card.”', target: 'dcard', setup: () => scene({ panel: true, pkg: { ...START().pkg, dayNum: 30, used: 96.2 } }) },
+    { kind: 'look', head: 'What needs you', text: 'When something needs you, one line says what, in amber. When the password is missing there is a button “Open Settings”, and the four buttons below are pale and do nothing until the app is logged in. When the mark is grey, grey words say why and ask whether the modem is switched on and on this Mac by cable or by its Wi-Fi.', target: 'notice', setup: () => scene({ panel: true, pwSet: false }) },
+    { kind: 'try', head: 'Four tiles', text: 'Signal is purple, Battery green, Speed pink, Devices orange, each with its figure and small words under it. A tile opens a page: Signal opens Best spot, Battery and Speed open the Graphs. Click the orange Devices tile.', target: 'tile-devices', setup: () => scene({ panel: true, charging: true }), wait: 'win-open', when: d => d === 'devices', ok: 'The SimCard window opens on the Devices page, and the panel closes.' },
+    { kind: 'try', head: 'Internet on or off', text: 'The first button says “Internet is on” and “click to switch it off”. In full blue it means the switch is on. Click it.', target: 'btn-internet', setup: () => scene(PANEL), wait: 'internet', when: d => d === false, ok: 'The app says “Disconnecting…” for a moment. The button is pale now and says “Internet is off”, and the mark is grey. Because you switched it off yourself, the app does not call it a loss and does not reconnect by itself.' },
+    { kind: 'try', head: 'Wi-Fi on or off', text: 'The orange button switches the modem’s own Wi-Fi. Click it.', hint: 'The modem takes a few seconds to follow.', target: 'btn-wifi', setup: () => scene(PANEL), wait: 'wifi', ok: 'It is pale now: “Wi-Fi is off”. Look at the Devices tile: it says so too, in small words.' },
+    { kind: 'try', head: 'Restart asks first', text: 'Press “Restart modem”, read the question, then press “Cancel”. The Escape key does the same.', target: 'btn-restart', on: { ask: 'confirm-cancel' }, setup: () => scene(PANEL), wait: 'ask-cancel', ok: 'The question said: the internet is away for about a minute, for every device on the modem. “Restart” would have gone ahead. Nothing happened, and the four buttons are back.' },
+    { kind: 'try', head: 'Turn off asks too', text: 'Press “Turn modem off”, read the warning, then press “Cancel”.', target: 'btn-off', on: { ask: 'confirm-cancel' }, setup: () => scene(PANEL), wait: 'ask-cancel', ok: 'The warning said: the internet stops for every device, and you can only turn the modem on again with its own button. The “Turn off” button is red, because turning off is red in the whole app.' },
+    { kind: 'try', head: 'Links to the pages', text: 'Two rows of links lead into the SimCard window: Messages (with the number of new ones), Balance code, New card, Graphs, Map and Devices. Click “Graphs”.', target: 'link-graphs', setup: () => scene(PANEL), wait: 'win-open', when: d => d === 'graphs', ok: 'The window opens on the Graphs page. The last small line of the panel said when the modem was last read, and the modem’s address.' },
+  ]},
+  { title: 'The package and new card day', icon: 'newCard', steps: [
+    { kind: 'try', head: 'Open New card', text: 'Click the blue link “New card” in the panel.', target: 'link-newCard', setup: () => scene(PANEL), wait: 'win-open', when: d => d === 'newCard', ok: 'The page counts the 28 days of a package for you. Topping up online never worked, so the plan is a new card every 28 days.' },
+    { kind: 'look', head: 'Vodafone’s texts fill it in', text: 'A blue card says “Day 16 of 28”, the day it ends, what is used and left, and what you can use each day until then. The app reads the Spanish texts Vodafone sends: the size and last day of the package, the share used, top-ups, renewals and the plan’s name. “Filled in from Vodafone’s text of 25 Feb” says so, and “What the texts changed” says what. The five tiles: package size, started on, days left, used so far, and the price.', target: 'nc-texts', setup: () => scene(WIN('newCard')) },
+    { kind: 'look', head: 'New card day, step by step', text: 'Six numbered steps: buy the new card in a shop with your passport; turn the modem off and swap the SIM card; turn it on with its own button and wait for the blue mark; if it stays grey, open the modem’s page and look whether it asks for the PIN; still nothing, check the access point name; then press Start new package. Steps 4 and 5 come from other customers’ guides, not from Vodafone.', target: 'nc-steps', setup: () => scene(WIN('newCard')) },
+    { kind: 'try', head: 'Start new package, and Cancel', text: 'Press the blue button “Start new package…”, look at the form, then press “Cancel”. The Escape key does the same.', target: 'nc-start', on: { 'form-start': 'nc-cancel' }, setup: () => scene(WIN('newCard')), wait: 'form-cancel', ok: 'The form has: Package size in GB (0 means no amount, the app only counts), Valid for in days, First day, Already used in GB (“Only when the card was in use before today”) and Price in euros (optional). Cancel changed nothing.' },
+    { kind: 'try', head: 'Save', text: 'Open the form again with “Start new package…” and press the full blue “Save”.', hint: 'The form opens with the size 100 and 28 days already in it. In the real app, a wrong figure gets a line in amber, for example “Package size: type a number of GB, or 0.”', target: 'nc-start', on: { 'form-start': 'nc-save' }, setup: () => scene(WIN('newCard')), wait: 'saved', when: d => d === 'start', ok: 'The count starts again from that day: “Day 1 of 28”. The old card moved into “Past cards”, which stay in the Graphs of past days, and the notices have a fresh start.' },
+    { kind: 'look', head: 'Past cards and the price', text: 'Every card that is over stays in a list: its days, “96.4 GB of 100 GB”, a slim bar, the price and the price a GB, and the plan’s name. Each has a small “Price” button. Under the list: the price a month and a GB over the last three priced cards. The small tiles on this page each have their own colour only to tell them apart; those colours mean nothing more.', target: 'nc-past', setup: () => scene(WIN('newCard')) },
+    { kind: 'look', head: 'The honest top-up list', text: '“If you want to try topping up after all” lists five ways, each with where the fact comes from: cash in a Vodafone shop, petrol stations and tobacconists, by phone, online (the way that failed), other websites. Then: “None of this was tried with your card. Buying a new card is the way that is known to work for you.”', target: 'nc-topup', setup: () => scene(WIN('newCard')) },
+  ]},
+  { title: 'Text messages and balance codes', icon: 'message', steps: [
+    { kind: 'try', head: 'Read a new message', text: 'The Messages page has an indigo heading with how many are new, and the messages newest first. A new one has an indigo dot and the word “new”; the strip says “Messages 1”. Click the new message from “Sample Mobile”.', target: 'msg-3', setup: () => scene(WIN('messages')), wait: 'read', ok: 'The dot and the word “new” are gone, the heading says “none new”, and the strip says “Messages” again.' },
+    { kind: 'look', head: 'English under the Spanish', text: 'Vodafone’s texts, and other texts that read as Spanish, show an English line under them: the Spanish stays small and grey on top, then the indigo word “English” and the translation. It is translated on this Mac. The first time, the Mac may ask to download Spanish; until then a line says so, with “Try again”.', target: 'msg-4', setup: () => scene(WIN('messages')) },
+    { kind: 'try', head: 'The letter counter', text: 'Press “Write a message”, then type a few words in “Text” and watch the counter under it.', hint: 'Plain letters: 160 to a message. A letter outside the usual alphabet, such as an emoji, makes it 70 to a message. Longer texts go in parts of 153 or 67.', target: 'm-write', on: { 'write-open': 'msg-text' }, robot: { type: 'type', value: 'See you on Friday' }, setup: () => scene(WIN('messages')), wait: 'typing', when: d => d.f === 'text' && d.v.length > 0, ok: 'For example “17 characters · 1 message · plain letters”. Next you send it.' },
+    { kind: 'try', head: 'Send it', text: 'Type a number in “To”, for example +34 600 000 000, and press “Send”.', hint: 'Without a number or text the app says “Type the number first.” or “Type the text first.”', target: 'msg-to', on: { typing: 'msg-send' }, robot: { type: 'type', value: '+34 600 000 000' }, setup: () => scene({ win: 'messages', write: true, f: { ...START().f, text: 'See you on Friday' } }), wait: 'sent', ok: 'It says “Sent”, and your text stands at the top of the list with the word “sent”. The button now says “Done”.' },
+    { kind: 'try', head: 'Delete asks first', text: 'Press “Delete” on the message from +34 600 000 000, read the question, then press “Cancel”.', target: 'del-2', on: { 'del-ask': 'del-cancel' }, setup: () => scene(WIN('messages')), wait: 'del-cancel', ok: 'The red line asked: “Delete this message? It cannot be brought back.” The message stays. Delete is red because deleting is red in the whole app, and it cannot be undone.' },
+    { kind: 'try', head: 'Balance code page', text: 'In the strip, press “Balance code”.', target: 'page-code', setup: () => scene(WIN('messages')), wait: 'win-open', when: d => d === 'code', ok: 'A balance code is a short code such as *134# that you send to the operator. The answer comes back here in a few seconds. It costs nothing.' },
+    { kind: 'try', head: 'A ready-made code', text: 'Press “Balance *134#”.', hint: 'These two ready-made codes are what other Vodafone Spain customers report. Vodafone’s own pages do not list them, so they may not work on your card.', target: 'c-balance', setup: () => scene({ win: 'code', codeAnswer: null }), wait: 'code-answer', ok: 'First “Waiting for the operator…”, then the answer in a framed box, for example “Your balance is 4.20 EUR.”' },
+    { kind: 'try', head: 'A code that answers with a menu', text: 'Type *555# in the field and press “Send”. In the practice copy, any other code answers with a small menu, as some real codes do.', target: 'c-field', on: { typing: 'c-send' }, robot: { type: 'type', value: '*555#' }, setup: () => scene({ win: 'code', codeAnswer: null }), wait: 'code-answer', when: d => d === 'menu', ok: 'The operator waits for your answer, so a field “Your reply” appears with “Reply” and “End”. The code you typed yourself is now under “Sent before”, so you can send it again with one click; the last 10 stay.' },
+    { kind: 'try', head: 'End the conversation', text: 'Press “End”.', target: 'c-end', setup: () => scene({ win: 'code', before: ['*555#'], codeAnswer: '1 Balance · 2 Data left · 3 Offers. Answer with a number.', codeMenu: true }), wait: 'code-end', ok: 'The field for a reply is gone. “Reply” would have sent your answer to the operator.' },
+  ]},
+  { title: 'Graphs and devices', icon: 'graphs', steps: [
+    { kind: 'try', head: 'Data per day', text: 'The blue card has one slim bar for each day of the package. Today’s bar is in full colour, the days before are paler, the days to come are small stubs. A dashed line is an even share of the package for one day. Rest the pointer on a bar.', target: 'g-data-bars', setup: () => scene(WIN('graphs')), wait: 'bar', robot: { type: 'hover' }, ok: 'The card’s heading shows the day and its data, for example “Thu 25 Feb · 3.3 GB”.' },
+    { kind: 'look', head: 'The amber day', text: 'When today has used more than a day may use so the package lasts, today’s bar turns amber and the heading says so: “today 4.8 GB, 3.5 GB a day would last”. Only today’s bar can be amber. The mark in the menu bar is amber too, and a notice “Much data today” comes once a day.', target: 'g-data', setup: () => scene({ win: 'graphs', overToday: true }) },
+    { kind: 'look', head: 'Per hour and speed', text: 'Data per hour: the last 24 hours as slim bars, the current hour in full colour; rest the pointer on one to see its hours and data. Speed (pink): the last 15 minutes, the pink line with a soft fill is the speed down, the thin dark line is the speed up.', target: 'g-hours', setup: () => scene(WIN('graphs')) },
+    { kind: 'look', head: 'Signal and battery', text: 'Signal (purple): the last 6 hours in dBm, the nearer to zero the stronger; dashed lines mark “good, above −105” and “weak, below −115”. Battery (green): the last 24 hours; a pale green stretch with the word “charging” is a time the modem was charging. Where the app had no readings, the line stops and says “no readings”; it is never drawn across a gap.', target: 'g-battery', setup: () => scene(WIN('graphs')) },
+    { kind: 'try', head: 'The Devices page', text: 'In the strip, press “Devices”.', target: 'page-devices', setup: () => scene(WIN('graphs')), wait: 'win-open', when: d => d === 'devices', ok: 'The orange heading says how many devices are connected: the same number as the Devices tile in the panel.' },
+    { kind: 'try', head: 'Data today for each device', text: '“Data today” lists each device with the data it used today and a slim orange bar against the device that used most; a device without a name says “No name”. The modem counts for each device; the first day may be short. Under it, one row for each device: press “Show hardware address” under “Blue phone”.', target: 'hw-2', setup: () => scene(WIN('devices')), wait: 'hw', when: d => d === true, ok: 'The device’s long hardware address is shown, with a small “Hide”. A device the modem lists twice is shown once. This Mac, if it is connected by the cable, may or may not be in the list.' },
+  ]},
+  { title: 'Best spot and speed test', icon: 'signal', steps: [
+    { kind: 'try', head: 'The Signal tile', text: 'Click the purple Signal tile in the panel.', target: 'tile-signal', setup: () => scene(PANEL), wait: 'win-open', when: d => d === 'spot', ok: 'It opens Best spot. While this page is open the app reads the signal every second.' },
+    { kind: 'try', head: 'Better', text: 'A big purple figure in dBm with a word (strong, good, weak, very weak) and the bars; higher (nearer zero) is better. Under it a slim line of the last minute, with a dot on the best reading and its time. Move the modem slowly around the room. In the practice box, press “Move the modem to a better place”.', target: 'p-better', setup: () => scene({ win: 'spot', practice: ['better'] }), wait: 'better', ok: 'Right beside the figure: a purple arrow up and “Better”. The signal of the last 5 seconds is more than 2 dBm higher than the 10 seconds before.' },
+    { kind: 'try', head: 'Worse', text: 'Now press “Move the modem to a worse place”.', target: 'p-worse', setup: () => scene({ win: 'spot', practice: ['worse'] }), wait: 'worse', ok: 'A grey arrow down and “Worse”. If it moved by 2 dBm or less, it says “About the same” in grey words, with no arrow.' },
+    { kind: 'try', head: 'Test the speed', text: 'Under Best spot is the pink Speed test. It says each test uses about 10 to 30 MB of your package. Press “Test the speed”.', target: 'sp-test', setup: () => scene(WIN('spot')), wait: 'speed-done', ok: 'It measured for about 12 seconds, then shows “Down 12 Mbit/s · Up 3.1 Mbit/s” and how much it used, “21 MB”, and the time. Nothing about you is sent.' },
+    { kind: 'check', head: 'Quick check', text: 'Why does the speed test have a warning about your package?', answers: ['Each test uses about 10 to 30 MB of data', 'It switches the internet off for a minute', 'It changes the package size'], right: 0, ok: 'Right. Do not run it for fun on a small package.', setup: () => scene({ win: 'spot', speed: { down: '12 Mbit/s', up: '3.1 Mbit/s', used: '21 MB', at: '12:00' } }) },
+  ]},
+  { title: 'Map and places', icon: 'map', steps: [
+    { kind: 'try', head: 'Note places', text: 'The modem has no GPS, so the Mac notes its own position, and only when you ask. Press “Note places from now on”.', hint: 'The same switch is “Note places” in Settings.', target: 'mp-note-on', setup: () => scene(WIN('map')), wait: 'places-on', ok: 'The Mac asks you once whether the app may use Location. Places stay on this Mac. The first place appears a few minutes after the Mac knows where it is. The name of a new place is asked from Apple’s maps.' },
+    { kind: 'try', head: 'Pins and the list', text: 'Each place is a brown round pin; the more data used there, the bigger the pin. A ring with “here now” is the place the Mac is at. The purple figure is the average signal there. Each row under the map: the name in brown, the days and data, “signal −98 dBm good”, and the first and last day. Click the row “Library”. (This practice map is a plain ground; the real one is Apple’s map.)', target: 'mp-row-1', setup: () => scene({ win: 'map', placesOn: true }), wait: 'centre', ok: 'The map centres on that place. “Show all” fits every place on the map.' },
+    { kind: 'try', head: 'Rename', text: 'Press “Rename” on “Hill house”, type a new name, for example Garden shed, and press “Save”.', hint: 'A new place gets its name from Apple’s maps, for example the town. You can rename it.', target: 'mp-rename-2', on: { 'rename-open': 'mp-draft', typing: 'mp-rsave' }, robot: { type: 'type', value: 'Garden shed' }, setup: () => scene({ win: 'map', placesOn: true }), wait: 'renamed', when: d => d.length > 0, ok: 'The row has its new name. “Cancel” (or Escape) would have left it as it was.' },
+    { kind: 'try', head: 'Forget asks first', text: 'Press the red “Forget” on “Library” and then confirm with the red “Forget”.', target: 'mp-forget-1', on: { 'forget-ask': 'mp-fyes' }, setup: () => scene({ win: 'map', placesOn: true }), wait: 'forgot', ok: 'The place is gone from the map, with its days and data. The count of the package does not change.' },
+  ]},
+  { title: 'Settings and notices', icon: 'gear', steps: [
+    { kind: 'try', head: 'Open Settings', text: 'The app has no password yet, so the panel says what is needed in amber. Press the amber button “Open Settings”.', hint: 'The gear in the panel does the same.', target: 'notice-settings', setup: () => scene({ panel: true, pwSet: false }), wait: 'settings', ok: 'Settings opens in its own window with three tabs: Settings, How it works and What’s new.' },
+    { kind: 'try', head: 'The password, once', text: 'Type the modem’s password once, in “Password”, and press “Save”. It is the password you type on the modem’s own page. Type anything in this practice copy.', target: 'pw', robot: { type: 'type', value: 'practice-password' }, on: { typing: 'pw-save' }, setup: () => scene({ settings: true, pwSet: false }), wait: 'pw-saved', ok: 'The line says “Logged in to the modem.” The password is kept in the Mac’s keychain and the app only sends it to the modem. It tries a password once: five wrong tries lock the modem’s login for five minutes. “Forget the password” (red) takes it away again.' },
+    { kind: 'look', head: 'Seven notices', text: 'Each has its own switch, all on at first: Modem battery low (20 % and not charging), Data nearly used and used up (80 % and 100 %), Mobile internet lost and back (after one minute without it), New text message, New card soon (3 days before, and on the last day), Much data today, and Your week on Sunday evening (from 19:00, the data of the last 7 days). Each notice is told once.', target: 'sec-notices', setup: () => scene({ settings: true }) },
+    { kind: 'try', head: 'Restart when it hangs', text: 'This one is off at first. Switch “Restart the modem when it hangs” on.', target: 'sw-stuck', setup: () => scene({ settings: true }), wait: 'sw', when: d => d.k === 'stuck' && d.on, ok: 'When the modem says it is connected but for 3 minutes things go out and nothing comes back, the app restarts it, at most once in 30 minutes, and tells you. “Reconnect by itself” (on at first) asks the modem to connect after 60 seconds without internet, at most every 5 minutes.' },
+    { kind: 'look', head: 'The PARAGON block', text: '“New card day as a task”, on at first: two days before the card ends, the task “Buy a new Vodafone SIM card” goes into PARAGON’s Inbox, once for each card. PARAGON files it when it next opens. Nothing else in PARAGON is touched.', target: 'sec-paragon', setup: () => scene({ settings: true }) },
+    { kind: 'look', head: 'The rest of Settings', text: '“The package”: one line with the size, the days and the day, and a button to New card, where the package is changed. “Places” (“Note places”). The SIM card’s network: “Allow roaming” and the buttons Automatic, 4G only and 3G only; the button in full colour is the modem’s choice now, and changing it takes the internet away for a few seconds. And “Open at login”, off at first: while it is on, a second helper also opens the app again if it ever stops unexpectedly.', target: 'sec-network', setup: () => scene({ settings: true }) },
+    { kind: 'try', head: 'How it works', text: 'Press the tab “How it works”.', target: 'tab-guide', setup: () => scene({ settings: true }), wait: 'tab', when: d => d === 'guide', ok: 'A guide to the whole app, ending with “Signs in this app”: every mark and colour that means something, each drawn as it looks. “What’s new” lists every version, newest first. “Done” (or the Escape key) closes the window; “Quit AMS SimCard Menu” is beside it.' },
+  ]},
+];
+
+/* ---------- Tour engine (reusable) ---------- */
+let ci = 0, si = 0, solved = false, targetOff = false;
+const store = { get(k) { try { return localStorage.getItem(k) } catch { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch {} } };
+let doneChapters = new Set(JSON.parse(store.get('simcardmenu-done') || '[]'));
+
+function emit(name, data) {
+  const st = LESSONS[ci]?.steps[si]; if (!st || solved || st.kind !== 'try') return;
+  if (st.on && st.on[name]) { markTarget(st.on[name]); }
+  if ((st.wait === name || st.alt === name) && (!st.when || st.when(data))) succeed(st.ok);
+}
+function succeed(msg) {
+  solved = true; targetOff = true; const fb = document.getElementById('fb'); if (fb) { fb.textContent = '✓ ' + msg; fb.className = 'feedback'; }
+  const nx = document.getElementById('next'); if (nx) { nx.disabled = false; nx.focus({ preventScroll: true }); }
+  markTarget();
+}
+let curTarget = null;
+function markTarget(t) {
+  if (t !== undefined) curTarget = t;
+  document.querySelectorAll('.target').forEach(e => e.classList.remove('target'));
+  if (!curTarget || targetOff) return;
+  const q = n => document.querySelector(`#stage [data-t="${CSS.escape(n)}"]`);
+  // If the thing to click is out of sight (a window or the panel was closed), point at the way back to it.
+  const el = q(curTarget) || (S.settings ? q('done') : S.win ? q('windone') : S.menu ? q('m-open') : S.panel ? q('gear') : q('item'));
+  if (el) {
+    el.classList.add('target');
+    const pane = el.closest('.sc-pane, .sc-wpage');
+    if (pane && pane !== el) { let top = 0, n = el; while (n && n !== pane) { top += n.offsetTop; n = n.offsetParent; } const bot = top + el.offsetHeight; if (top < pane.scrollTop || bot > pane.scrollTop + pane.clientHeight) pane.scrollTop = Math.max(0, top - 40); }
+  }
+}
+function renderRail() {
+  const total = LESSONS.reduce((n, l) => n + l.steps.length, 0);
+  const before = LESSONS.slice(0, ci).reduce((n, l) => n + l.steps.length, 0) + si;
+  document.getElementById('rail').innerHTML = `<div class="brand">${tile(40)}<div><h1>SimCard Menu Tour</h1><small>Learn the app in about 15 minutes</small></div></div>
+    ${LESSONS.map((l, i) => `<button class="chap ${i === ci ? 'cur' : ''} ${doneChapters.has(i) ? 'done' : ''}" data-ch="${i}">${icon(l.icon)}<span>${l.title}</span><span class="n">${doneChapters.has(i) ? '✓' : l.steps.length + ' steps'}</span></button>`).join('')}
+    <button class="chap ${ci === LESSONS.length ? 'cur' : ''}" data-ch="${LESSONS.length}">${icon('trophy')}<span>On your Mac</span></button>
+    <div class="bar"><i style="width:${Math.round(100 * Math.min(before, total) / total)}%"></i></div>
+    <p class="railnote">Everything here is a practice copy. Nothing changes on your Mac.</p>`;
+}
+document.getElementById('rail').addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (b) goChapter(+b.dataset.ch); });
+
+function goChapter(i) {
+  ci = i; si = 0; clearTimers(); S = START();
+  renderStep();
+}
+
+function renderStep() {
+  renderRail();
+  const coach = document.getElementById('coach'), fin = document.getElementById('finish');
+  if (ci >= LESSONS.length) { renderFinish(); coach.hidden = true; return; }
+  coach.hidden = false; fin.hidden = true;
+  const L = LESSONS[ci], st = L.steps[si];
+  solved = st.kind === 'look'; targetOff = false;
+  if (st.setup) st.setup();
+  S.toast = '';
+  const kindName = { look: 'Look', try: 'Try it', check: 'Check' }[st.kind];
+  coach.innerHTML = `<div class="eyebrow">${icon(L.icon)} ${esc(L.title)} <span class="kind">· ${kindName} · step ${si + 1} of ${L.steps.length}</span></div>
+    <div><h2>${esc(st.head)}</h2><p>${esc(st.text)}</p>${st.hint ? `<p style="color:var(--muted);font-size:13px">${esc(st.hint)}</p>` : ''}</div>
+    <div class="btns">${ci + si > 0 ? '<button class="btn ghost" id="back">Back</button>' : ''}<button class="btn main-b" id="next" ${solved ? '' : 'disabled'}>${si === L.steps.length - 1 ? 'Finish chapter' : 'Next'}</button></div>
+    ${st.kind === 'check' ? `<div class="answers">${st.answers.map((a, i) => `<button class="ans" data-a="${i}">${esc(a)}</button>`).join('')}</div>` : ''}
+    <p class="feedback" id="fb"></p>`;
+  curTarget = st.target || null;
+  renderStage();
+  if (st.kind === 'check') coach.querySelectorAll('.ans').forEach(b => b.onclick = () => {
+    const fb = document.getElementById('fb');
+    if (+b.dataset.a === st.right) { coach.querySelectorAll('.ans').forEach(x => x.disabled = true); b.classList.add('right'); succeed(st.ok); }
+    else { b.classList.add('wrong'); fb.textContent = 'Not quite. Try another answer.'; fb.className = 'feedback no'; }
+  });
+  document.getElementById('next').onclick = next;
+  const bk = document.getElementById('back'); if (bk) bk.onclick = back;
+}
+function next() {
+  const L = LESSONS[ci];
+  if (si < L.steps.length - 1) { si++; renderStep(); return; }
+  doneChapters.add(ci); store.set('simcardmenu-done', JSON.stringify([...doneChapters]));
+  goChapter(ci + 1);
+}
+function back() { if (si > 0) { si--; renderStep(); } else if (ci > 0) { goChapter(ci - 1); } }
+
+function renderFinish() {
+  const fin = document.getElementById('finish'); fin.hidden = false;
+  clearTimers(); S = START(); curTarget = null; renderStage();
+  const items = ['Look at the SIM card in your menu bar. Is it blue? Rest the pointer on it and read the words.',
+    'Click it and read the panel from top to bottom: the data card, the four tiles, the four buttons and the two rows of links.',
+    'Open Settings with the gear and type the modem’s password once. Wait for “Logged in to the modem.”',
+    'Open New card. Does the page know your package? Read what “Filled in from Vodafone’s text” says it changed.',
+    'Open Messages. Is there an English line under a Spanish text? Open Balance code and send *134#.',
+    'Open Graphs, then Devices: does the count match the Devices tile in the panel?',
+    'Open Best spot, move the modem slowly, and watch “Better” and “Worse”. Test the speed once; it uses a little of your package.',
+    'Switch “Note places” on, say yes when the Mac asks about Location, and look at the Map after a few minutes.',
+    'In Settings, look at the notice switches, “Restart the modem when it hangs”, the PARAGON task and “Open at login”.',
+    'Read “How it works”, down to “Signs in this app”, and look at “What’s new”.'];
+  let ticks = JSON.parse(store.get('simcardmenu-real') || '[]');
+  fin.innerHTML = `<h3>Now try it on your real Mac</h3>${items.map((t, i) => `<label><input type="checkbox" id="real-${i}" ${ticks.includes(i) ? 'checked' : ''}><span>${esc(t)}</span></label>`).join('')}
+    <div style="display:flex;gap:8px;margin-top:12px"><button class="btn main-b" id="again">Start the tour again</button></div>`;
+  fin.querySelectorAll('input').forEach((c, i) => c.onchange = () => { ticks = ticks.filter(x => x !== i); if (c.checked) ticks.push(i); store.set('simcardmenu-real', JSON.stringify(ticks)); });
+  document.getElementById('again').onclick = () => goChapter(0);
+}
+
+/* Fit the 960×560 pretend Mac into its box */
+function fit() { const box = document.getElementById('stagebox'); document.getElementById('stage').style.transform = `scale(${box.clientWidth / 960})`; }
+new ResizeObserver(fit).observe(document.getElementById('stagebox'));
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') { const n = document.getElementById('next'); if (n && !n.disabled && document.activeElement !== n) n.click(); } });
+goChapter(0); fit();
+</script>
