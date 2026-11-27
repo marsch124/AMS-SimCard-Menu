@@ -13,6 +13,7 @@ struct SignSwatch: View {
         case .simBlue: MarkView(mark: .simCard, size: 17, stroke: 1.83).foregroundStyle(Palette.data.ink(scheme))
         case .simAmber: MarkView(mark: .simCard, size: 17, stroke: 1.83).foregroundStyle(Palette.needsYou.ink(scheme))
         case .simGrey: MarkView(mark: .simCard, size: 17, stroke: 1.83).foregroundStyle(Color.secondary)
+        case .simCharging: MarkView(mark: .simCharging, size: 17, stroke: 1.83).foregroundStyle(Palette.data.ink(scheme))
         case .blue: dot(Palette.data)
         case .purple: dot(Palette.signal)
         case .green: dot(Palette.battery)

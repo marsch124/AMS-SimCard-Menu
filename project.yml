@@ -10,7 +10,7 @@ packages:
   # The central icon library: the SIM card and every other mark come from there.
   AMSIcons:
     url: https://github.com/marsch124/AMS-Icons
-    revision: 5bbe4919d6de1383cb2516e2b5e13aa0dbcfa97e
+    revision: 70d8680c94f1f77f6c274ea0628e2f623264c2c3
 targets:
   AMSSimCardMenu:
     type: application
@@ -24,8 +24,8 @@ targets:
       path: App/Config/Info.plist
       properties:
         CFBundleDisplayName: AMS SimCard Menu
-        CFBundleShortVersionString: "0.1.2"
-        CFBundleVersion: "3"
+        CFBundleShortVersionString: "0.1.3"
+        CFBundleVersion: "4"
         CFBundleIconFile: AppIcon
         LSUIElement: true
         LSApplicationCategoryType: public.app-category.utilities
@@ -40,8 +40,8 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         PRODUCT_BUNDLE_IDENTIFIER: com.schabbauer.AMSSimCardMenu
         SWIFT_VERSION: "5.0"
-        MARKETING_VERSION: "0.1.2"
-        CURRENT_PROJECT_VERSION: "3"
+        MARKETING_VERSION: "0.1.3"
+        CURRENT_PROJECT_VERSION: "4"
         CODE_SIGN_STYLE: Manual
         CODE_SIGN_IDENTITY: Apple Development
         DEVELOPMENT_TEAM: D24ENP83QQ

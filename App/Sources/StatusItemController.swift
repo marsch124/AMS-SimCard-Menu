@@ -184,7 +184,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         let words = model.hoverWords
         if button.toolTip != words { button.toolTip = words }
         button.setAccessibilityLabel(words.replacingOccurrences(of: "\n", with: ". "))
-        let look = MarkLook(model.mark)
+        let look = MarkLook(model.mark, charging: model.reachable && model.reading?.charging == true)
         guard force || drawnLook != look else { return }
         drawnLook = look
         button.image = Self.image(look)
@@ -209,7 +209,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         let image = NSImage(size: size, flipped: false) { rect in
             guard let context = NSGraphicsContext.current?.cgContext else { return false }
             let colour: NSColor
-            switch look {
+            switch look.tone {
             case .fine: colour = Palette.data.nsInk
             case .needsYou: colour = Palette.needsYou.nsInk
             case .off: colour = Palette.greyNS
@@ -218,7 +218,8 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
             // The grid placed so the card's middle sits in the middle of the picture (y points up here).
             let grid = CGRect(x: rect.midX - cardBox.midX * scale, y: rect.midY - (24 - cardBox.midY) * scale,
                               width: 24 * scale, height: 24 * scale)
-            Mark.simCard.draw(in: grid, color: colour, context: context, stroke: lineWidth / scale)
+            // While the modem charges, a lightning bolt stands where the chip is (0.1.3, his ask).
+            (look.charging ? Mark.simCharging : Mark.simCard).draw(in: grid, color: colour, context: context, stroke: lineWidth / scale)
             return true
         }
         image.isTemplate = false
@@ -226,15 +227,28 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     }
 }
 
-/// The three looks of the mark in the menu bar: blue, amber, grey.
-enum MarkLook: Equatable {
-    case fine, needsYou, off
+/// The looks of the mark in the menu bar: blue, amber or grey, each with the chip or, while the modem charges,
+/// with a lightning bolt.
+struct MarkLook: Equatable {
+    enum Tone: Equatable { case fine, needsYou, off }
+    var tone: Tone
+    var charging = false
 
-    init(_ state: MarkState) {
+    static let fine = MarkLook(tone: .fine)
+    static let needsYou = MarkLook(tone: .needsYou)
+    static let off = MarkLook(tone: .off)
+
+    init(tone: Tone, charging: Bool = false) {
+        self.tone = tone
+        self.charging = charging
+    }
+
+    init(_ state: MarkState, charging: Bool) {
         switch state {
-        case .fine: self = .fine
-        case .needsYou: self = .needsYou
-        case .off: self = .off
+        case .fine: tone = .fine
+        case .needsYou: tone = .needsYou
+        case .off: tone = .off
         }
+        self.charging = charging
     }
 }

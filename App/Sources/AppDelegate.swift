@@ -302,6 +302,9 @@ enum Snapshots {
                 Image(nsImage: settled(StatusItemController.image(.fine), dark: dark))
                 Image(nsImage: settled(StatusItemController.image(.needsYou), dark: dark))
                 Image(nsImage: settled(StatusItemController.image(.off), dark: dark))
+                Image(nsImage: settled(StatusItemController.image(MarkLook(tone: .fine, charging: true)), dark: dark))
+                Image(nsImage: settled(StatusItemController.image(MarkLook(tone: .needsYou, charging: true)), dark: dark))
+                Image(nsImage: settled(StatusItemController.image(MarkLook(tone: .off, charging: true)), dark: dark))
             }
             .padding(.horizontal, 12).padding(.vertical, 4)
             .background(dark ? Color(white: 0.2) : Color(white: 0.88)), folder.appendingPathComponent("menubar-\(tag).png"))

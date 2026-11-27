@@ -6,13 +6,14 @@ import SimCardCore
 /// The hand-drawn marks, all from the central icon library (AMS-Icons): a 24-point grid, one 1.9 stroke,
 /// round ends, no fill.
 enum Mark: Equatable {
-    case simCard, signal, battery, speed, devices, message, code, newCard, graphs, map, restart, power, wifi, globe
+    case simCard, simCharging, signal, battery, speed, devices, message, code, newCard, graphs, map, restart, power, wifi, globe
     case gear, tick, close, add, chevron
 
     /// The drawing as path data on the 24-point grid.
     var d: String {
         switch self {
         case .simCard: return AppMark.simCard.path
+        case .simCharging: return AppMark.simCardCharging.path
         case .signal: return AppMark.signalBars.path
         case .battery: return AppMark.modemBattery.path
         case .speed: return AppMark.speedArrows.path

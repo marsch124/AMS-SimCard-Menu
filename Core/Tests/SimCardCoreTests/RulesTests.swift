@@ -272,6 +272,11 @@ final class RulesTests: XCTestCase {
         XCTAssertEqual(Words.signalWord(rsrp: -97), "good"); XCTAssertEqual(Words.signalWord(rsrp: -120), "very weak")
     }
 
+    func testHoverSaysChargingWithoutALevel() {
+        let reading = ModemReading(fields: ["ppp_status": "ppp_connected", "battery_charging": "1", "signalbar": "2", "network_type": "LTE"])
+        XCTAssertTrue(Words.hover(mark: .fine, reading: reading, package: nil, sizeSet: false).contains("Modem charging"))
+    }
+
     func testPackageLine() {
         XCTAssertEqual(Words.packageLine(PackageState(usedBytes: 0, leftBytes: 13 * gb, share: 0.5, dayNumber: 16, days: 28,
                                                       daysLeft: 12, lastDay: nil, budgetPerDay: gb)), "Day 16 of 28 \u{00B7} 1.0 GB a day")

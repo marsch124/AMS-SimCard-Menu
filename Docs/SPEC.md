@@ -250,3 +250,7 @@ The modem's page scripts were read, but these things were not yet tried on the r
 
 - His ask: "a tad smaller with less padding and the lines lighter". The menu bar picture (`StatusItemController.image`) is now only as wide as the card: card 13.5 pt tall (`markHeight`, was ~15), picture 11 × 18 pt (was 19 × 18), line 1.3 pt (`lineWidth`, was 2.1 grid units ≈ 1.66 pt). The card's box on the grid (x 6–19, y 2.5–21.5) is centred in the picture. The Mac adds its own spacing around every item.
 - The signs swatches draw the card at 17 pt with a 1.83 grid line, which is the same 1.3 pt.
+
+## 0.1.3 (build 4), 27 Nov 2026 — charging in the menu bar
+
+- His ask: "Could you also show if the item is charging?" While `battery_charging` is "1" (and the modem answers), the menu bar draws `AppMark.simCardCharging` (AMS-Icons 70d8680, "SIM charging"): the same card with a lightning bolt where the chip is. `MarkLook` is now a tone (fine / needsYou / off) plus `charging`; the colour rules did not change. The pointer words add "Modem charging" when the modem gives no level (`Words.hover`). New sign "Lightning bolt in the SIM card". 40 rule tests.

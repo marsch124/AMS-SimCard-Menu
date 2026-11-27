@@ -83,6 +83,7 @@ public enum Words {
         if let reading {
             if reading.connected { lines.append("\(network(reading.networkType)) \u{00B7} \(bars(reading.signalBars))") }
             if let battery = reading.batteryShown { lines.append("Battery \(battery) %" + (reading.charging ? ", charging" : "")) }
+            else if reading.charging { lines.append("Modem charging") }
         }
         if let package {
             if sizeSet, let left = package.leftBytes { lines.append("Data left \(data(left))") }
