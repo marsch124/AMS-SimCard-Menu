@@ -23,12 +23,23 @@ public struct DataPackage: Codable, Equatable {
     public var startDay: String
     /// What the counter already held for that first day when the package began; it belongs to the old card.
     public var countedBefore: Int64
-    /// Added to the count by hand ("Already used"), for a card that was in use before the app counted.
+    /// Added to the count by hand ("Already used"), for a card that was in use before the app counted, or from
+    /// the operator's "Has consumido el 90 %" text.
     public var extraBytes: Int64
+    /// What the card cost, in euros (typed, or the top-ups from the operator's texts).
+    public var cost: Double?
+    /// The plan's name from the operator's text, e.g. "Vodafone Prepago L".
+    public var plan: String?
+    /// The newest operator text about the package that was taken, so it is taken once.
+    public var textDate: Date?
+    /// The newest operator text about the share used that was taken.
+    public var usedTextDate: Date?
 
-    public init(sizeGB: Double = 0, days: Int = 28, startDay: String, countedBefore: Int64 = 0, extraBytes: Int64 = 0) {
+    public init(sizeGB: Double = 0, days: Int = 28, startDay: String, countedBefore: Int64 = 0, extraBytes: Int64 = 0,
+                cost: Double? = nil, plan: String? = nil, textDate: Date? = nil, usedTextDate: Date? = nil) {
         self.sizeGB = sizeGB; self.days = days; self.startDay = startDay
         self.countedBefore = countedBefore; self.extraBytes = extraBytes
+        self.cost = cost; self.plan = plan; self.textDate = textDate; self.usedTextDate = usedTextDate
     }
 
     /// One GB as operators and this modem count it.
@@ -87,10 +98,28 @@ public struct UsageCounter: Codable, Equatable {
     public var source: String?
     /// Bytes counted on each day.
     public var days: [String: Int64]
+    /// Bytes counted in each hour, "2026-11-27 14", for the last two days.
+    public var hours: [String: Int64]
 
-    public init(lastSeen: Int64? = nil, source: String? = nil, days: [String: Int64] = [:]) {
-        self.lastSeen = lastSeen; self.source = source; self.days = days
+    public init(lastSeen: Int64? = nil, source: String? = nil, days: [String: Int64] = [:], hours: [String: Int64] = [:]) {
+        self.lastSeen = lastSeen; self.source = source; self.days = days; self.hours = hours
     }
+
+    // Tolerant reading: a count saved by 0.1 has no hours yet.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        lastSeen = try c.decodeIfPresent(Int64.self, forKey: .lastSeen)
+        source = try c.decodeIfPresent(String.self, forKey: .source)
+        days = try c.decodeIfPresent([String: Int64].self, forKey: .days) ?? [:]
+        hours = try c.decodeIfPresent([String: Int64].self, forKey: .hours) ?? [:]
+    }
+
+    /// An hour as a word, "2026-11-27 14".
+    public static func hourKey(_ date: Date, _ calendar: Calendar = .current) -> String {
+        DayKey.of(date, calendar) + String(format: " %02d", calendar.component(.hour, from: date))
+    }
+
+    public func bytes(inHour key: String) -> Int64 { hours[key] ?? 0 }
 
     /// One step larger than this is taken for a glitch and not counted (200 GB).
     public static let glitch: Int64 = 200 * 1_073_741_824
@@ -105,6 +134,10 @@ public struct UsageCounter: Codable, Equatable {
         let step = count >= last ? count - last : count
         guard step > 0, step < Self.glitch else { return 0 }
         days[DayKey.of(date, calendar), default: 0] += step
+        hours[Self.hourKey(date, calendar), default: 0] += step
+        // Only the last two days of hours are kept.
+        let oldest = Self.hourKey(date.addingTimeInterval(-48 * 3600), calendar)
+        if hours.count > 50 { hours = hours.filter { $0.key > oldest } }
         return step
     }
 
@@ -128,6 +161,87 @@ public enum Reconnect {
         guard switchOn, !turnedOffByYou, reachable, loggedIn, simReady, !connected, !changing else { return false }
         guard downFor >= after else { return false }
         if let sinceLastTry, sinceLastTry < pause { return false }
+        return true
+    }
+}
+
+/// Today against the daily budget.
+public enum TodayRule {
+    /// What could be used today when the day began, so the rest lasts to the last day; nil without a size.
+    public static func budget(_ state: PackageState, usedToday: Int64) -> Int64? {
+        guard let left = state.leftBytes, state.daysLeft >= 0 else { return nil }
+        return (left + usedToday) / Int64(state.daysLeft + 1)
+    }
+
+    /// Today is over the budget.
+    public static func over(_ state: PackageState, usedToday: Int64) -> Bool {
+        guard let budget = budget(state, usedToday: usedToday), budget > 0 else { return false }
+        return usedToday > budget
+    }
+}
+
+/// The week in figures, for the Sunday evening notice.
+public enum WeekRule {
+    /// Sunday from this hour on.
+    public static let hour = 19
+
+    /// "2026-W47": the week a day belongs to (weeks start on Monday).
+    public static func key(_ date: Date, _ calendar: Calendar = .current) -> String {
+        var c = calendar
+        c.firstWeekday = 2
+        c.minimumDaysInFirstWeek = 4
+        let p = c.dateComponents([.yearForWeekOfYear, .weekOfYear], from: date)
+        return String(format: "%04d-W%02d", p.yearForWeekOfYear ?? 0, p.weekOfYear ?? 0)
+    }
+
+    /// It is time for the week's notice: Sunday evening, and not told this week yet.
+    public static func due(now: Date, toldWeek: String?, calendar: Calendar = .current) -> Bool {
+        calendar.component(.weekday, from: now) == 1 && calendar.component(.hour, from: now) >= hour
+            && toldWeek != key(now, calendar)
+    }
+
+    /// The last seven days up to and including `now`'s day: total and the busiest day.
+    public static func summary(_ counter: UsageCounter, now: Date, calendar: Calendar = .current) -> (total: Int64, busiest: (day: String, bytes: Int64)?) {
+        let days = (0..<7).compactMap { calendar.date(byAdding: .day, value: -$0, to: now) }.map { DayKey.of($0, calendar) }
+        let figures = days.map { ($0, counter.bytes(on: $0)) }
+        let total = figures.reduce(Int64(0)) { $0 + $1.1 }
+        let busiest = figures.filter { $0.1 > 0 }.max { $0.1 < $1.1 }
+        return (total, busiest.map { (day: $0.0, bytes: $0.1) })
+    }
+}
+
+/// A modem that says "connected" but lets nothing through: things are sent, nothing comes back.
+public enum HangRule {
+    /// How long it must look stuck.
+    public static let window = 180.0
+    /// Sent in that time, at least …
+    public static let sentAtLeast: Int64 = 30_000
+    /// … while less than this came back.
+    public static let backBelow: Int64 = 3_000
+    /// At most one restart in this time.
+    public static let pause = 1800.0
+
+    public struct Point: Codable, Equatable {
+        public var t: Date
+        public var down: Int64
+        public var up: Int64
+        public var connected: Bool
+        public init(t: Date, down: Int64, up: Int64, connected: Bool) { self.t = t; self.down = down; self.up = up; self.connected = connected }
+    }
+
+    /// Looks at the readings of the last `window` seconds (oldest first).
+    public static func stuck(_ points: [Point], now: Date) -> Bool {
+        let recent = points.filter { now.timeIntervalSince($0.t) <= window + 15 }
+        guard let first = recent.first, let last = recent.last,
+              last.t.timeIntervalSince(first.t) >= window - 15, recent.allSatisfy(\.connected) else { return false }
+        // A smaller count means a new connection: then it is not stuck.
+        guard last.down >= first.down, last.up >= first.up else { return false }
+        return last.up - first.up >= sentAtLeast && last.down - first.down < backBelow
+    }
+
+    public static func shouldRestart(switchOn: Bool, stuck: Bool, sinceLastRestart: Double?) -> Bool {
+        guard switchOn, stuck else { return false }
+        if let sinceLastRestart, sinceLastRestart < pause { return false }
         return true
     }
 }

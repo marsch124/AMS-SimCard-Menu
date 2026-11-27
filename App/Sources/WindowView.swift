@@ -8,6 +8,7 @@ extension Section {
         case .map: return Palette.places
         case .messages, .code: return Palette.messages
         case .devices: return Palette.devices
+        case .spot: return Palette.signal
         }
     }
 
@@ -19,6 +20,7 @@ extension Section {
         case .code: return .code
         case .newCard: return .newCard
         case .devices: return .devices
+        case .spot: return .signal
         }
     }
 }
@@ -92,6 +94,7 @@ struct WindowView: View {
         case .code: BalanceCodeView(model: model, scrolls: scrolls)
         case .newCard: NewCardView(model: model, scrolls: scrolls)
         case .devices: DevicesView(model: model, scrolls: scrolls)
+        case .spot: BestSpotView(model: model, scrolls: scrolls)
         }
     }
 }
@@ -186,6 +189,38 @@ extension AppModel {
         model.codeAnswer = "Your balance is 4.20 EUR. Your package: 41.2 GB left, valid until 24.03."
         model.roamingAllowed = false
         model.networkChoice = .automatic
+        // 0.2: invented past cards, devices, texts, hours, best spot and a speed test.
+        model.package.cost = 15
+        model.package.plan = "Sample Prepago L"
+        let pastStart = calendar.date(byAdding: .day, value: startOffset - 28, to: noon) ?? noon
+        let pastEnd = calendar.date(byAdding: .day, value: startOffset - 1, to: noon) ?? noon
+        let olderStart = calendar.date(byAdding: .day, value: startOffset - 56, to: noon) ?? noon
+        let olderEnd = calendar.date(byAdding: .day, value: startOffset - 29, to: noon) ?? noon
+        model.pastCards = [
+            PastCard(startDay: DayKey.of(pastStart), lastDay: DayKey.of(pastEnd), sizeGB: 100, usedBytes: Int64(96.4 * DataPackage.bytesPerGB), cost: 15, plan: "Sample Prepago L"),
+            PastCard(startDay: DayKey.of(olderStart), lastDay: DayKey.of(olderEnd), sizeGB: 50, usedBytes: Int64(50 * DataPackage.bytesPerGB), cost: 10, plan: "Sample Prepago M"),
+        ]
+        let today = DayKey.of(noon)
+        model.deviceCounter = DeviceCounter(lastSeen: [:], days: [today: ["02:00:00:00:00:02": Int64(1.9 * DataPackage.bytesPerGB),
+                                                                         "02:00:00:00:00:01": Int64(0.6 * DataPackage.bytesPerGB),
+                                                                         "02:00:00:00:00:03": 95 * 1_048_576]],
+                                            names: ["02:00:00:00:00:01": "Kitchen iPad", "02:00:00:00:00:02": "Blue phone"])
+        model.textNotes = ["12 Mar 09:14 \u{00B7} Vodafone's text: a package of 100 GB until 24/03/2027; the count starts again from 2027-02-25",
+                           "12 Mar 09:14 \u{00B7} Vodafone's texts: top-ups of 15.00 \u{20AC} for this card"]
+        model.messages.insert(TextMessage(id: "4", number: "Vodafone", text: "VF Info: Tienes 100GB y minutos nacionales ilimitados hasta 24/03/2027",
+                                          date: noon.addingTimeInterval(-1_300_000), unread: false, incoming: true), at: 0)
+        model.translations = ["4": "VF Info: You have 100GB and unlimited national minutes until 24/03/2027"]
+        let hourShape: [Double] = [0.1, 0.05, 0.02, 0.02, 0.03, 0.05, 0.2, 0.4, 0.6, 0.5, 0.7, 0.9, 0.8, 0.6, 0.5, 0.4, 0.6, 0.9, 1.2, 1.4, 1.1, 0.8, 0.5, 0.3]
+        for (index, share) in hourShape.enumerated() {
+            if let hour = calendar.date(byAdding: .hour, value: index - 23, to: noon) {
+                model.counter.hours[UsageCounter.hourKey(hour, calendar)] = Int64(share * 300 * 1_048_576)
+            }
+        }
+        model.spotSamples = (0..<60).map { second in
+            SimCardCore.Sample(t: noon.addingTimeInterval(Double(second - 59)), bars: 3, rsrp: -104 + Int(Double(second) / 8), connected: true)
+        }
+        model.speed = SpeedResult(down: 12_400_000, up: 3_100_000, bytes: 21 * 1_048_576, at: noon.addingTimeInterval(-600))
+        for index in model.places.indices { model.places[index].signalSum = [-98, -112, -105][index % 3] * 10; model.places[index].signalCount = 10 }
         return model
     }
 }

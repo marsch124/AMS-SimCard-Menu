@@ -68,9 +68,36 @@ public struct Place: Codable, Equatable, Identifiable {
     /// The days the modem was used here.
     public var days: [String]
     public var bytes: Int64
+    /// The signal strengths read here (dBm), added up, and how many: for the average.
+    public var signalSum: Int
+    public var signalCount: Int
 
-    public init(id: UUID = UUID(), name: String = "", latitude: Double, longitude: Double, days: [String] = [], bytes: Int64 = 0) {
+    public init(id: UUID = UUID(), name: String = "", latitude: Double, longitude: Double, days: [String] = [], bytes: Int64 = 0,
+                signalSum: Int = 0, signalCount: Int = 0) {
         self.id = id; self.name = name; self.latitude = latitude; self.longitude = longitude; self.days = days; self.bytes = bytes
+        self.signalSum = signalSum; self.signalCount = signalCount
+    }
+
+    // Tolerant reading: places saved by 0.1 have no signal yet.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
+        latitude = try c.decode(Double.self, forKey: .latitude)
+        longitude = try c.decode(Double.self, forKey: .longitude)
+        days = try c.decodeIfPresent([String].self, forKey: .days) ?? []
+        bytes = try c.decodeIfPresent(Int64.self, forKey: .bytes) ?? 0
+        signalSum = try c.decodeIfPresent(Int.self, forKey: .signalSum) ?? 0
+        signalCount = try c.decodeIfPresent(Int.self, forKey: .signalCount) ?? 0
+    }
+
+    /// The average signal here in dBm; nil before the first reading.
+    public var signal: Int? { signalCount > 0 ? Int((Double(signalSum) / Double(signalCount)).rounded()) : nil }
+
+    /// Adds one signal reading.
+    public mutating func addSignal(_ rsrp: Int) {
+        signalSum += rsrp
+        signalCount += 1
     }
 }
 

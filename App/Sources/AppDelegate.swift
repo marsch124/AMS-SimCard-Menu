@@ -117,6 +117,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
 
         // For checks: a pretend modem and a count of its own ("--modem 127.0.0.1:8188 --store <folder>").
         if let folder = value(after: "--store") { Places.checkFolder = URL(fileURLWithPath: folder) }
+        // For checks: PARAGON's waiting list in a throwaway file, never the real one.
+        if let path = value(after: "--paragon-outbox") { AppModel.paragonOutbox = URL(fileURLWithPath: path) }
         if let password = value(after: "--password") { Keychain.checkPassword = password }
         AppModel.checkHost = value(after: "--modem")
         let model = AppModel()

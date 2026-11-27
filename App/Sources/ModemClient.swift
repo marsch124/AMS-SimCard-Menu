@@ -74,6 +74,12 @@ final class ModemClient {
         return ConnectedDevice.parse(data)
     }
 
+    /// The device list with each row's data and time (0.2).
+    func deviceRows() async -> [DeviceRow]? {
+        guard let data = await get(ModemAPI.deviceListPath()) else { return nil }
+        return DeviceRows.parse(data)
+    }
+
     /// The modem's own settings the app shows: roaming allowed, connect by itself, which networks.
     func modemSettings() async -> (roaming: Bool?, autoDial: Bool?, network: ModemAPI.NetworkType?) {
         guard let got = await read(["roam_setting_option", "dial_mode", "net_select"]) else { return (nil, nil, nil) }
@@ -191,5 +197,58 @@ final class PlaceKeeper: NSObject, CLLocationManagerDelegate {
             let name = mark?.locality ?? mark?.name ?? mark?.administrativeArea ?? ""
             DispatchQueue.main.async { if !name.isEmpty { done(name) } }
         }
+    }
+}
+
+/// What the speed test found.
+struct SpeedResult: Equatable {
+    /// Bits a second.
+    var down: Double
+    var up: Double
+    /// The data the test used.
+    var bytes: Int64
+    var at: Date
+}
+
+/// Measures the real speed: downloads for up to 8 seconds and uploads for up to 4 from Cloudflare's public speed
+/// test. Nothing about you is sent; it uses about 10 to 30 MB of the package.
+enum SpeedTest {
+    static func run() async -> SpeedResult? {
+        let config = URLSessionConfiguration.ephemeral
+        config.timeoutIntervalForRequest = 10
+        config.timeoutIntervalForResource = 12
+        let session = URLSession(configuration: config)
+        defer { session.invalidateAndCancel() }
+        guard let downURL = URL(string: "https://speed.cloudflare.com/__down?bytes=25000000"),
+              let upURL = URL(string: "https://speed.cloudflare.com/__up") else { return nil }
+
+        // Down: as many bytes as come in 8 seconds.
+        var downBytes: Int64 = 0
+        let downStart = Date()
+        do {
+            let (stream, _) = try await session.bytes(from: downURL)
+            for try await _ in stream {
+                downBytes += 1
+                if downBytes % 65_536 == 0, Date().timeIntervalSince(downStart) > 8 { break }
+            }
+        } catch {
+            if downBytes == 0 { return nil }
+        }
+        let downSeconds = max(Date().timeIntervalSince(downStart), 0.1)
+
+        // Up: 2 MB pieces for up to 4 seconds.
+        var upBytes: Int64 = 0
+        let upStart = Date()
+        let piece = Data(count: 2_000_000)
+        while Date().timeIntervalSince(upStart) < 4 {
+            var request = URLRequest(url: upURL)
+            request.httpMethod = "POST"
+            guard (try? await session.upload(for: request, from: piece)) != nil else { break }
+            upBytes += Int64(piece.count)
+        }
+        let upSeconds = max(Date().timeIntervalSince(upStart), 0.1)
+        return SpeedResult(down: SpeedFigure.bitsPerSecond(bytes: downBytes, seconds: downSeconds),
+                           up: SpeedFigure.bitsPerSecond(bytes: upBytes, seconds: upSeconds),
+                           bytes: downBytes + upBytes, at: Date())
     }
 }

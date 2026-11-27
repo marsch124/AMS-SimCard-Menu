@@ -13,6 +13,7 @@
 		3B940ACAADDD28DCD52F4A13 /* ModemClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C87EC161236865573FD2BF0 /* ModemClient.swift */; };
 		7F17D6A61374C5B400EC7977 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8B623CA05CE52270CF10FD3 /* AppModel.swift */; };
 		8E6B8B1CFB7AA528B6719820 /* Icons.swift in Sources */ = {isa = PBXBuildFile; fileRef = A27F46330D186C4FA8B266E1 /* Icons.swift */; };
+		954700C6C2D22D35B022A7C8 /* BestSpotView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09FE8FEA5903660C01D50B43 /* BestSpotView.swift */; };
 		A1BA8EF27DD397D94C64FDF4 /* MessagesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20C6D67BCC14B9EF83B31541 /* MessagesView.swift */; };
 		A6153410F4FC97E15C2E47DC /* Keeper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8082B97D53A518842C8F9FA0 /* Keeper.swift */; };
 		A6E3F92CAB27D807C87CF5A7 /* WindowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 532D359C00B2273E66D21406 /* WindowView.swift */; };
@@ -31,6 +32,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		09FE8FEA5903660C01D50B43 /* BestSpotView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BestSpotView.swift; sourceTree = "<group>"; };
 		19B46BED98A81BC7B27509E0 /* Core */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Core; path = Core; sourceTree = SOURCE_ROOT; };
 		20C6D67BCC14B9EF83B31541 /* MessagesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessagesView.swift; sourceTree = "<group>"; };
 		28E133EFB2AAEEF1B7ACE8BF /* BalanceCodeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BalanceCodeView.swift; sourceTree = "<group>"; };
@@ -95,6 +97,7 @@
 			isa = PBXGroup;
 			children = (
 				28E133EFB2AAEEF1B7ACE8BF /* BalanceCodeView.swift */,
+				09FE8FEA5903660C01D50B43 /* BestSpotView.swift */,
 				BB6E352593888F20E350A2B3 /* DevicesView.swift */,
 				51C83F3CABD528143DA94C28 /* GraphsView.swift */,
 				20C6D67BCC14B9EF83B31541 /* MessagesView.swift */,
@@ -223,6 +226,7 @@
 				D7FF307545A764C805E6B8A9 /* AppDelegate.swift in Sources */,
 				7F17D6A61374C5B400EC7977 /* AppModel.swift in Sources */,
 				E6B6787AA1600172C10626E0 /* BalanceCodeView.swift in Sources */,
+				954700C6C2D22D35B022A7C8 /* BestSpotView.swift in Sources */,
 				35418BDA23E1994DBFA792BC /* DevicesView.swift in Sources */,
 				38A2E3D99A1C1631F12EDAEC /* Diary.swift in Sources */,
 				D3E2997D5CF1D15BA2D0DF37 /* GraphsView.swift in Sources */,

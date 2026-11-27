@@ -18,7 +18,8 @@ enum Places {
 
 /// The pages of the SimCard window.
 enum Section: String, CaseIterable, Identifiable {
-    case graphs = "Graphs", map = "Map", messages = "Messages", code = "Balance code", newCard = "New card", devices = "Devices"
+    case graphs = "Graphs", map = "Map", messages = "Messages", code = "Balance code", newCard = "New card", devices = "Devices",
+         spot = "Best spot"
     var id: String { rawValue }
 }
 
@@ -29,6 +30,10 @@ struct Kept: Codable {
     var places: [Place] = []
     var memory = NoticeMemory()
     var turnedOffByYou = false
+    var pastCards: [PastCard] = []
+    var deviceCounter = DeviceCounter()
+    /// What the operator's texts changed last, in words, with when.
+    var textNotes: [String] = []
 
     init(package: DataPackage) { self.package = package }
 
@@ -40,6 +45,9 @@ struct Kept: Codable {
         places = (try? c.decode([Place].self, forKey: .places)) ?? []
         memory = (try? c.decode(NoticeMemory.self, forKey: .memory)) ?? NoticeMemory()
         turnedOffByYou = (try? c.decode(Bool.self, forKey: .turnedOffByYou)) ?? false
+        pastCards = (try? c.decode([PastCard].self, forKey: .pastCards)) ?? []
+        deviceCounter = (try? c.decode(DeviceCounter.self, forKey: .deviceCounter)) ?? DeviceCounter()
+        textNotes = (try? c.decode([String].self, forKey: .textNotes)) ?? []
     }
 }
 
@@ -95,6 +103,21 @@ final class AppModel: ObservableObject {
     @Published var codeNeedsReply = false
     @Published var codeProblem: String?
 
+    // 0.2
+    @Published var pastCards: [PastCard] = []
+    @Published var deviceCounter = DeviceCounter()
+    /// What the operator's texts changed, newest first, in words ("27 Nov 09:40 · …").
+    @Published var textNotes: [String] = []
+    /// English words of the operator's Spanish messages, by message id (filled by the Messages page).
+    @Published var translations: [String: String] = [:]
+    /// Best spot: the readings of the last minute, one a second, while the page is open.
+    @Published var spotSamples: [Sample] = []
+    @Published var speed: SpeedResult?
+    @Published var speedBusy = false
+    @Published var speedProblem: String?
+    var hangPoints: [HangRule.Point] = []
+    var lastHangRestart: Date?
+
     // The modem's own settings, read when Settings opens.
     @Published var roamingAllowed: Bool?
     @Published var networkChoice: ModemAPI.NetworkType?
@@ -111,6 +134,10 @@ final class AppModel: ObservableObject {
     }
     @Published var switches: NoticeSwitches { didSet { if live { saveSwitches() } } }
     @Published var reconnectOn: Bool { didSet { if live { store.set(reconnectOn, forKey: "reconnectOn") } } }
+    /// 0.2: restart the modem by itself when it hangs (off at first).
+    @Published var restartWhenStuck: Bool { didSet { if live { store.set(restartWhenStuck, forKey: "restartWhenStuck") } } }
+    /// 0.2: a task in PARAGON's Inbox two days before the card ends (on at first, his pick).
+    @Published var paragonOn: Bool { didSet { if live { store.set(paragonOn, forKey: "paragonOn") } } }
     @Published var placesOn: Bool {
         didSet {
             guard live else { return }
@@ -122,6 +149,9 @@ final class AppModel: ObservableObject {
     /// The panel or the window is open: the app reads more often.
     var panelOpen = false { didSet { if panelOpen != oldValue { retime(); if panelOpen { readNow() } } } }
     var windowOpen = false { didSet { if windowOpen != oldValue { retime() } } }
+    /// The Best spot page is showing: the signal is read every second.
+    var spotOpen = false { didSet { if spotOpen != oldValue { spotTimer(spotOpen) } } }
+    private var spotTicker: Timer?
 
     /// Set by the app: open the SimCard window on a page, open Settings.
     var showWindow: (Section) -> Void = { _ in }
@@ -151,10 +181,13 @@ final class AppModel: ObservableObject {
 
     init(live: Bool = true) {
         self.live = live
-        store.register(defaults: ["modemAddress": "192.168.188.1", "reconnectOn": true, "placesOn": false])
+        store.register(defaults: ["modemAddress": "192.168.188.1", "reconnectOn": true, "placesOn": false,
+                                  "restartWhenStuck": false, "paragonOn": true])
         modemAddress = store.string(forKey: "modemAddress") ?? "192.168.188.1"
         reconnectOn = store.bool(forKey: "reconnectOn")
         placesOn = store.bool(forKey: "placesOn")
+        restartWhenStuck = store.bool(forKey: "restartWhenStuck")
+        paragonOn = store.bool(forKey: "paragonOn")
         switches = (store.data(forKey: "noticeSwitches")).flatMap { try? JSONDecoder().decode(NoticeSwitches.self, from: $0) } ?? NoticeSwitches()
         package = DataPackage(startDay: DayKey.of(Date()))
         client = ModemClient(host: Self.checkHost ?? store.string(forKey: "modemAddress") ?? "192.168.188.1")
@@ -178,7 +211,20 @@ final class AppModel: ObservableObject {
     var unread: Int { messages.filter { $0.incoming && $0.unread }.count }
     var mark: MarkState {
         Attention.state(reachable: reachable, passwordSet: passwordSet, wrongPassword: wrongPassword, reading: reading,
-                        package: packageState)
+                        package: packageState, usedToday: counter.bytes(on: DayKey.of(now())))
+    }
+    var usedToday: Int64 { counter.bytes(on: DayKey.of(now())) }
+    /// What could be used today when the day began; nil without a package size.
+    var todayBudget: Int64? { TodayRule.budget(packageState, usedToday: usedToday) }
+    /// Today's data of each device, most first.
+    var deviceRanking: [(mac: String, name: String, bytes: Int64)] { deviceCounter.ranking(on: DayKey.of(now())) }
+    /// The last 24 hours, one figure for each hour, oldest first.
+    var hourFigures: [(hour: Date, bytes: Int64)] {
+        let calendar = Calendar.current
+        guard let top = calendar.dateInterval(of: .hour, for: now())?.start else { return [] }
+        return (0..<24).reversed().compactMap { back in
+            calendar.date(byAdding: .hour, value: -back, to: top).map { ($0, counter.bytes(inHour: UsageCounter.hourKey($0, calendar))) }
+        }
     }
     var hoverWords: String { Words.hover(mark: mark, reading: reading, package: packageState, sizeSet: sizeSet) }
     /// The place the Mac is at now, when places are noted.
@@ -257,6 +303,13 @@ final class AppModel: ObservableObject {
                 }
             }
             history.add(Sample(fresh, at: moment))
+            if placesOn, let rsrp = fresh.rsrp, let hereIndex, places.indices.contains(hereIndex) {
+                places[hereIndex].addSignal(rsrp)
+            }
+            if let down = fresh.sessionDown, let up = fresh.sessionUp {
+                hangPoints.append(HangRule.Point(t: moment, down: down, up: up, connected: fresh.connected))
+                hangPoints.removeAll { moment.timeIntervalSince($0.t) > HangRule.window + 30 }
+            }
             settleWork(fresh)
             if fresh.loggedIn, lastMessagesLook.map({ moment.timeIntervalSince($0) >= Self.messagesEvery }) ?? true {
                 lastMessagesLook = moment
@@ -269,6 +322,9 @@ final class AppModel: ObservableObject {
         endStaleWork(moment)
         tell(at: moment)
         reconnectIfNeeded(at: moment)
+        restartIfStuck(at: moment)
+        paragonIfDue(at: moment)
+        writeNowFile(at: moment)
         if moment.timeIntervalSince(lastSave) >= 300 { save(history: true) } else { save(history: false) }
     }
 
@@ -303,6 +359,108 @@ final class AppModel: ObservableObject {
         let notices = NoticeRules.check(reading: reading, up: up || quietWork, turnedOffByYou: turnedOffByYou,
                                         package: packageState, messages: nil, now: moment, switches: switches, memory: &memory)
         notices.forEach(post)
+        NoticeRules.checkDay(package: packageState, counter: counter, now: moment, switches: switches, memory: &memory).forEach(post)
+    }
+
+    // MARK: 0.2 — a modem that hangs, PARAGON, Deck Mate
+
+    private func restartIfStuck(at moment: Date) {
+        guard work == .none, reading?.loggedIn == true else { return }
+        let stuck = HangRule.stuck(hangPoints, now: moment)
+        guard HangRule.shouldRestart(switchOn: restartWhenStuck, stuck: stuck,
+                                     sinceLastRestart: lastHangRestart.map { moment.timeIntervalSince($0) }) else { return }
+        lastHangRestart = moment
+        hangPoints = []
+        Diary.note("The modem looked stuck for 3 minutes (things went out, nothing came back); restarting it")
+        post(.restartedStuck)
+        restart()
+    }
+
+    /// PARAGON's own waiting list; for checks another file (`--paragon-outbox <path>`).
+    static var paragonOutbox: URL = FileManager.default.homeDirectoryForCurrentUser
+        .appendingPathComponent("Library/Group Containers/group.com.schabbauer.amspara/capture-outbox.jsonl")
+
+    private func paragonIfDue(at moment: Date) {
+        let state = packageState
+        guard ParagonTask.due(state, startDay: package.startDay, told: memory.paragonTold, switchOn: paragonOn) else { return }
+        let url = Self.paragonOutbox
+        let folder = url.deletingLastPathComponent()
+        // Only when PARAGON is on this Mac: its shared folder is there. Nothing is made for it.
+        guard FileManager.default.fileExists(atPath: folder.path) else { return }
+        memory.paragonTold = package.startDay
+        let text = ParagonTask.text(lastDay: state.lastDay, operatorName: reading?.provider ?? "")
+        guard let line = try? ParagonTask.data(ParagonTask.WaitingLine(text: text, createdAt: moment)) else { return }
+        // Only added at the end; never read, changed or emptied.
+        if let handle = try? FileHandle(forWritingTo: url) {
+            handle.seekToEndOfFile()
+            handle.write(line)
+            try? handle.close()
+        } else {
+            try? line.write(to: url, options: .atomic)
+        }
+        Diary.note("A task for PARAGON's Inbox: \(text)")
+        save(history: false)
+    }
+
+    private var lastNow: Data?
+
+    /// `now.json` for AMS Deck Mate's key.
+    private func writeNowFile(at moment: Date) {
+        let state = packageState
+        let tone: String
+        switch mark {
+        case .fine: tone = "fine"
+        case .needsYou: tone = "needsYou"
+        case .off: tone = "off"
+        }
+        let file = NowFile(time: moment, version: AppInfo.version, tone: tone, charging: reachable && reading?.charging == true,
+                           dataLeft: state.leftBytes, dataWords: Words.data(state.leftBytes ?? state.usedBytes),
+                           daysLeft: state.over ? nil : state.daysLeft, signalBars: reachable ? reading?.signalBars : nil)
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        encoder.outputFormatting = [.sortedKeys]
+        guard let data = try? encoder.encode(file) else { return }
+        try? FileManager.default.createDirectory(at: Places.folder, withIntermediateDirectories: true)
+        try? data.write(to: Places.folder.appendingPathComponent("now.json"), options: .atomic)
+    }
+
+    // MARK: 0.2 — best spot and the speed test
+
+    private func spotTimer(_ on: Bool) {
+        spotTicker?.invalidate()
+        spotTicker = nil
+        guard on, live else { return }
+        let ticker = Timer(timeInterval: 1, repeats: true) { [weak self] _ in self?.readSpot() }
+        RunLoop.main.add(ticker, forMode: .common)
+        spotTicker = ticker
+    }
+
+    private var spotReading = false
+
+    private func readSpot() {
+        guard !spotReading else { return }
+        spotReading = true
+        Task { @MainActor in
+            if let fields = await self.client.read(["signalbar", "lte_rsrp", "rscp", "detail_cell_sinr", "network_type", "ppp_status", "loginfo"]) {
+                let fresh = ModemReading(fields: fields)
+                self.spotSamples.append(Sample(t: Date(), bars: fresh.signalBars, rsrp: fresh.rsrp, connected: fresh.connected))
+                self.spotSamples.removeAll { Date().timeIntervalSince($0.t) > 60 }
+            }
+            self.spotReading = false
+        }
+    }
+
+    func runSpeedTest() {
+        guard live, !speedBusy else { return }
+        speedBusy = true
+        speedProblem = nil
+        Diary.note("Speed test started")
+        Task { @MainActor in
+            let result = await SpeedTest.run()
+            self.speedBusy = false
+            if let result { self.speed = result } else { self.speedProblem = "The speed test did not get through. Is the internet on?" }
+            Diary.note("Speed test: " + (result.map { "down \(Words.speed($0.down / 8)), up \(Words.speed($0.up / 8)), \(Words.data($0.bytes))" } ?? "no answer"))
+        }
     }
 
     private func post(_ notice: Notice) {
@@ -458,9 +616,31 @@ final class AppModel: ObservableObject {
                 let notices = NoticeRules.check(reading: nil, up: true, turnedOffByYou: true, package: nil, messages: list,
                                                 now: Date(), switches: self.switches, memory: &self.memory)
                 notices.forEach(self.post)
+                self.takeOperatorTexts(list)
             }
             self.messagesBusy = false
         }
+    }
+
+    /// What the operator's texts say about the package goes into it (0.2, his pick 1).
+    private func takeOperatorTexts(_ list: [TextMessage]) {
+        let result = PackageFromTexts.apply(list, to: package, counter: counter)
+        guard result.package != package else { return }
+        if let ended = result.ended, ended.startDay != result.package.startDay {
+            pastCards.removeAll { $0.startDay == ended.startDay }
+            pastCards.insert(ended, at: 0)
+            memory.dataTold = 0
+            memory.cardTold = nil
+        }
+        package = result.package
+        let formatter = DateFormatter()
+        formatter.dateFormat = "d MMM HH:mm"
+        for line in result.said {
+            Diary.note(line)
+            textNotes.insert("\(formatter.string(from: Date())) \u{00B7} \(line)", at: 0)
+        }
+        textNotes = Array(textNotes.prefix(8))
+        save(history: false)
     }
 
     /// Returns through `done` whether the modem took the message.
@@ -523,8 +703,10 @@ final class AppModel: ObservableObject {
     func loadDevices() {
         guard live else { return }
         Task { @MainActor in
-            if let list = await self.client.devices() {
-                self.devices = list
+            if let rows = await self.client.deviceRows() {
+                let live = DeviceRows.live(rows)
+                self.deviceCounter.take(live, at: Date())
+                self.devices = live.map { ConnectedDevice(name: $0.name, mac: $0.mac, ip: $0.ip) }
                 self.devicesReadAt = Date()
             }
         }
@@ -533,11 +715,23 @@ final class AppModel: ObservableObject {
     // MARK: The package
 
     /// A new card went in (or the package is typed in for the first time): counting starts again from this day.
-    func startPackage(sizeGB: Double, days: Int, startDay: String, alreadyUsedGB: Double) {
+    func startPackage(sizeGB: Double, days: Int, startDay: String, alreadyUsedGB: Double, cost: Double? = nil) {
         let today = DayKey.of(Date())
+        if startDay != package.startDay {
+            let old = packageState
+            let calendar = Calendar.current
+            let dayBefore = DayKey.date(startDay).flatMap { calendar.date(byAdding: .day, value: -1, to: $0) }.map { DayKey.of($0) } ?? package.startDay
+            let oldLast = old.lastDay.map { DayKey.of($0) } ?? package.startDay
+            if old.usedBytes > 0 || package.sizeGB > 0 {
+                pastCards.removeAll { $0.startDay == package.startDay }
+                pastCards.insert(PastCard(startDay: package.startDay, lastDay: max(package.startDay, min(oldLast, dayBefore)), sizeGB: package.sizeGB,
+                                          usedBytes: old.usedBytes, cost: package.cost, plan: package.plan), at: 0)
+            }
+        }
         package = DataPackage(sizeGB: max(sizeGB, 0), days: min(max(days, 1), 366), startDay: startDay,
                               countedBefore: startDay == today ? counter.bytes(on: today) : 0,
-                              extraBytes: Int64(max(alreadyUsedGB, 0) * DataPackage.bytesPerGB))
+                              extraBytes: Int64(max(alreadyUsedGB, 0) * DataPackage.bytesPerGB),
+                              cost: cost.flatMap { $0 > 0 ? $0 : nil }, textDate: package.textDate)
         memory.dataTold = 0
         memory.cardTold = nil
         Diary.note("A package started: \(Words.size(sizeGB)), \(days) days, from \(startDay)")
@@ -545,10 +739,18 @@ final class AppModel: ObservableObject {
     }
 
     /// Only the amount, the days or the "already used" change; the count goes on.
-    func editPackage(sizeGB: Double, days: Int, alreadyUsedGB: Double) {
+    func editPackage(sizeGB: Double, days: Int, alreadyUsedGB: Double, cost: Double? = nil) {
+        package.cost = cost.flatMap { $0 > 0 ? $0 : nil }
         package.sizeGB = max(sizeGB, 0)
         package.days = min(max(days, 1), 366)
         package.extraBytes = Int64(max(alreadyUsedGB, 0) * DataPackage.bytesPerGB)
+        save(history: false)
+    }
+
+    /// Changes what a past card cost.
+    func setCost(_ euros: Double?, forPastCard startDay: String) {
+        guard let index = pastCards.firstIndex(where: { $0.startDay == startDay }) else { return }
+        pastCards[index].cost = euros.flatMap { $0 > 0 ? $0 : nil }
         save(history: false)
     }
 
@@ -592,6 +794,7 @@ final class AppModel: ObservableObject {
         if let data = try? Data(contentsOf: Places.stateFile), let kept = try? decoder.decode(Kept.self, from: data) {
             package = kept.package; counter = kept.counter; places = kept.places
             memory = kept.memory; turnedOffByYou = kept.turnedOffByYou
+            pastCards = kept.pastCards; deviceCounter = kept.deviceCounter; textNotes = kept.textNotes
         }
         if let data = try? Data(contentsOf: Places.historyFile), let kept = try? decoder.decode(History.self, from: data) {
             history = kept
@@ -608,6 +811,7 @@ final class AppModel: ObservableObject {
         try? FileManager.default.createDirectory(at: Places.folder, withIntermediateDirectories: true)
         var kept = Kept(package: package)
         kept.counter = counter; kept.places = places; kept.memory = memory; kept.turnedOffByYou = turnedOffByYou
+        kept.pastCards = pastCards; kept.deviceCounter = deviceCounter; kept.textNotes = textNotes
         if let data = try? encoder.encode(kept), data != lastKept {
             lastKept = data
             try? data.write(to: Places.stateFile, options: .atomic)

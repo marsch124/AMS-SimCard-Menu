@@ -25,6 +25,9 @@ public struct ModemReading: Equatable {
     public var charging = false
     /// Bytes since the modem last connected.
     public var sessionBytes: Int64?
+    /// The same, down and up apart.
+    public var sessionDown: Int64?
+    public var sessionUp: Int64?
     /// Bytes a second, right now.
     public var downSpeed: Double?
     public var upSpeed: Double?
@@ -70,7 +73,11 @@ public struct ModemReading: Equatable {
         batteryPercent = int("battery_vol_percent").map { min(max($0, 0), 100) }
         batteryLevel = int("battery_pers").map { min(max($0, 0), 4) }
         charging = f["battery_charging"] == "1"
-        if let down = big("realtime_rx_bytes"), let up = big("realtime_tx_bytes") { sessionBytes = down + up }
+        if let down = big("realtime_rx_bytes"), let up = big("realtime_tx_bytes") {
+            sessionBytes = down + up
+            sessionDown = down
+            sessionUp = up
+        }
         downSpeed = number("realtime_rx_thrpt")
         upSpeed = number("realtime_tx_thrpt")
         if let down = big("monthly_rx_bytes"), let up = big("monthly_tx_bytes") { monthBytes = down + up }
