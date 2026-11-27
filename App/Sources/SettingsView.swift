@@ -51,6 +51,8 @@ struct SettingsView: View {
     @State private var picked: Tab?
     @State private var openAtLogin = UserDefaults.standard.bool(forKey: LoginItem.wantedKey)
     @State private var address = ""
+    /// 0.3: which swap is asking "are you sure?".
+    @State private var swapAsk: SwapNote.Kind?
     @State private var password = ""
     @State private var saved = false
     @Environment(\.colorScheme) private var scheme
@@ -99,6 +101,7 @@ struct SettingsView: View {
         .padding(14)
         .frame(width: 460, height: 580)
         .onAppear { address = model.modemAddress }
+        .onChange(of: model.modemAddress) { _, now in address = now }
         .accessibilityIdentifier("settings")
     }
 
@@ -177,6 +180,12 @@ struct SettingsView: View {
                     Text("Address").font(.callout).frame(width: 70, alignment: .leading)
                     TextField("192.168.188.1", text: $address).textFieldStyle(.roundedBorder).frame(width: 170)
                         .accessibilityIdentifier("addressField")
+                    AppButton(title: model.findBusy ? "Looking\u{2026}" : "Find the modem", hue: Palette.data, full: false, id: "findModem") {
+                        model.findModem()
+                    }
+                }
+                if let words = model.findWords {
+                    Text(words).font(.caption).foregroundStyle(Palette.data.ink(scheme)).accessibilityIdentifier("findLine")
                 }
                 HStack(spacing: 6) {
                     Text("Password").font(.callout).frame(width: 70, alignment: .leading)
@@ -193,6 +202,36 @@ struct SettingsView: View {
                 if model.passwordSet {
                     AppButton(title: "Forget the password", hue: Palette.danger, full: false, id: "forgetPassword") { model.forgetPassword() }
                 }
+            }
+
+            block {
+                heading("Changed the modem or the SIM card?", Palette.data)
+                if let ask = swapAsk {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(ask == .sim ? "A new SIM card in the modem?" : "A new modem with the same SIM card?").font(.callout.weight(.semibold))
+                        small(ask == .sim
+                              ? "This card goes into Past cards on the New card page. A new package starts today with this card\u{2019}s size (\(model.sizeSet ? Words.size(model.package.sizeGB) : "no size")). Vodafone\u{2019}s text corrects it, or change it under New card."
+                              : "The count goes on from the new modem\u{2019}s own count, so nothing is counted twice. The package stays as it is. A new modem often has its own address and password: type them above.")
+                        HStack(spacing: 6) {
+                            AppButton(title: "Cancel", hue: Palette.data, full: false, id: "swapCancel") { swapAsk = nil }
+                                .keyboardShortcut(.cancelAction)
+                            AppButton(title: ask == .sim ? "New SIM card" : "New modem", hue: Palette.data, id: "swapDo") {
+                                swapAsk = nil
+                                if ask == .sim { model.newSim(byHand: true) } else { model.newModem(byHand: true) }
+                            }
+                        }
+                    }
+                    .padding(9).frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Palette.data.pale(scheme), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("swapBox")
+                } else {
+                    HStack(spacing: 6) {
+                        AppButton(title: "New SIM card\u{2026}", hue: Palette.data, full: false, mark: .newCard, id: "swapSim") { swapAsk = .sim }
+                        AppButton(title: "New modem\u{2026}", hue: Palette.data, full: false, id: "swapModem") { swapAsk = .modem }
+                    }
+                }
+                small("The app sees both by itself: it reads the modem\u{2019}s and the card\u{2019}s own numbers and keeps only a short code of them. Use these buttons if it did not.")
             }
 
             block {

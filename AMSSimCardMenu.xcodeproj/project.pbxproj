@@ -29,6 +29,7 @@
 		E6B6787AA1600172C10626E0 /* BalanceCodeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28E133EFB2AAEEF1B7ACE8BF /* BalanceCodeView.swift */; };
 		E986F4B1F2C53B7B9C0D72AA /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 548C42EA6153BD18AD05CB53 /* AppIcon.icon */; };
 		F06703FA081086746FABA275 /* PlacesMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46112D7D815A38C936539A8B /* PlacesMapView.swift */; };
+		F0FF560FA264282088540B05 /* UsageChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5954758C949CE39C70C6EAF /* UsageChart.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -49,6 +50,7 @@
 		A0E672D949646A928D2BF502 /* NewCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewCardView.swift; sourceTree = "<group>"; };
 		A27F46330D186C4FA8B266E1 /* Icons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Icons.swift; sourceTree = "<group>"; };
 		A6F31C391717B410BFB1793A /* PanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelView.swift; sourceTree = "<group>"; };
+		B5954758C949CE39C70C6EAF /* UsageChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageChart.swift; sourceTree = "<group>"; };
 		BB62CEFBECBD63B01B17302C /* AMSSimCardMenu.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AMSSimCardMenu.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BB6E352593888F20E350A2B3 /* DevicesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevicesView.swift; sourceTree = "<group>"; };
 		BCC900D0C2BEBA985A05A8B7 /* Signs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Signs.swift; sourceTree = "<group>"; };
@@ -130,6 +132,7 @@
 				9B79694336F534DC8375ECC7 /* SettingsView.swift */,
 				BCC900D0C2BEBA985A05A8B7 /* Signs.swift */,
 				4DAFF624B8E139B52248B586 /* StatusItemController.swift */,
+				B5954758C949CE39C70C6EAF /* UsageChart.swift */,
 				532D359C00B2273E66D21406 /* WindowView.swift */,
 				B4889EA2000689FEA337AA98 /* Windows */,
 			);
@@ -241,6 +244,7 @@
 				1695D6F4F2ABEA16E97EED28 /* SettingsView.swift in Sources */,
 				AAD8E0C59753A447E26EA877 /* Signs.swift in Sources */,
 				CA3E19E6533F6B1836405049 /* StatusItemController.swift in Sources */,
+				F0FF560FA264282088540B05 /* UsageChart.swift in Sources */,
 				A6E3F92CAB27D807C87CF5A7 /* WindowView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -255,7 +259,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = D24ENP83QQ;
 				ENABLE_HARDENED_RUNTIME = NO;
 				INFOPLIST_FILE = App/Config/Info.plist;
@@ -263,7 +267,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.2;
+				MARKETING_VERSION = 0.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.schabbauer.AMSSimCardMenu;
 				PRODUCT_NAME = "AMS SimCard Menu";
 				SDKROOT = macosx;
@@ -397,7 +401,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = D24ENP83QQ;
 				ENABLE_HARDENED_RUNTIME = NO;
 				INFOPLIST_FILE = App/Config/Info.plist;
@@ -405,7 +409,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.2;
+				MARKETING_VERSION = 0.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.schabbauer.AMSSimCardMenu;
 				PRODUCT_NAME = "AMS SimCard Menu";
 				SDKROOT = macosx;

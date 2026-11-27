@@ -152,6 +152,11 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     @objc private func rightRefresh() { model.readNow() }
     @objc private func rightSettings() { openSettingsAction() }
 
+    /// Opens the panel if it is not open (0.3: the app opened again, e.g. by Deck Mate's SIM key).
+    func show() {
+        if !popover.isShown { toggle() }
+    }
+
     /// Opens or closes the panel. The panel does not come to the front: the app you work in keeps the keyboard.
     @objc func toggle() {
         if popover.isShown {

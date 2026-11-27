@@ -34,6 +34,9 @@ struct Kept: Codable {
     var deviceCounter = DeviceCounter()
     /// What the operator's texts changed last, in words, with when.
     var textNotes: [String] = []
+    /// 0.3: the modem and the SIM card seen last (short codes only), and the note about a swap.
+    var seen = SwapRule.Seen()
+    var swapNote: SwapNote?
 
     init(package: DataPackage) { self.package = package }
 
@@ -48,6 +51,37 @@ struct Kept: Codable {
         pastCards = (try? c.decode([PastCard].self, forKey: .pastCards)) ?? []
         deviceCounter = (try? c.decode(DeviceCounter.self, forKey: .deviceCounter)) ?? DeviceCounter()
         textNotes = (try? c.decode([String].self, forKey: .textNotes)) ?? []
+        seen = (try? c.decode(SwapRule.Seen.self, forKey: .seen)) ?? SwapRule.Seen()
+        swapNote = try? c.decode(SwapNote.self, forKey: .swapNote)
+    }
+}
+
+/// 0.3: a new SIM card or a different modem was found (or said by hand); shown in the panel until "OK".
+struct SwapNote: Codable, Equatable {
+    enum Kind: String, Codable { case sim, modem }
+    var kind: Kind
+    var at: Date
+    /// The size the new package started with (a new card only).
+    var sizeGB: Double = 0
+    var byHand = false
+
+    var title: String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "HH:mm"
+        let time = formatter.string(from: at)
+        switch kind {
+        case .sim: return byHand ? "New SIM card at \(time)" : "New SIM card found at \(time)"
+        case .modem: return byHand ? "New modem at \(time)" : "Different modem found at \(time)"
+        }
+    }
+
+    var body: String {
+        switch kind {
+        case .sim:
+            return sizeGB > 0 ? "A new package started today: \(Words.size(sizeGB)), as the last card."
+                              : "A new package started today. Set its size with Change."
+        case .modem: return "The count goes on; nothing is counted twice."
+        }
     }
 }
 
@@ -117,6 +151,14 @@ final class AppModel: ObservableObject {
     @Published var speedProblem: String?
     var hangPoints: [HangRule.Point] = []
     var lastHangRestart: Date?
+    // 0.3
+    var seen = SwapRule.Seen()
+    @Published var swapNote: SwapNote?
+    /// The New card page opens its "Change this package" form when this is set.
+    @Published var askChange = false
+    @Published var findBusy = false
+    /// What "Find the modem" found, in words.
+    @Published var findWords: String?
 
     // The modem's own settings, read when Settings opens.
     @Published var roamingAllowed: Bool?
@@ -208,6 +250,8 @@ final class AppModel: ObservableObject {
 
     var packageState: PackageState { PackageRules.state(package, counter: counter, now: now()) }
     var sizeSet: Bool { package.sizeGB > 0 }
+    /// The graph in the blue card: used so far, the size, the last day and when the data runs out at this pace.
+    var forecast: UsageForecast { ForecastRule.make(package, counter: counter, now: now()) }
     var unread: Int { messages.filter { $0.incoming && $0.unread }.count }
     var mark: MarkState {
         Attention.state(reachable: reachable, passwordSet: passwordSet, wrongPassword: wrongPassword, reading: reading,
@@ -293,6 +337,10 @@ final class AppModel: ObservableObject {
         if reachable != wasReachable { Diary.note(reachable ? "The modem answers" : "The modem does not answer") }
         if let fields {
             let fresh = ModemReading(fields: fields)
+            // 0.3: a different modem or a new SIM card, before anything is counted from this reading.
+            let found = SwapRule.check(&seen, modem: fresh.modemKey, sim: fresh.simKey)
+            if found.newModem { newModem(at: moment, byHand: false) }
+            if found.newSim { newSim(at: moment, byHand: false) }
             reading = fresh
             readAt = moment
             if let count = fresh.monthBytes ?? fresh.sessionBytes {
@@ -717,6 +765,19 @@ final class AppModel: ObservableObject {
     /// A new card went in (or the package is typed in for the first time): counting starts again from this day.
     func startPackage(sizeGB: Double, days: Int, startDay: String, alreadyUsedGB: Double, cost: Double? = nil) {
         let today = DayKey.of(Date())
+        fileOldCard(before: startDay)
+        package = DataPackage(sizeGB: max(sizeGB, 0), days: min(max(days, 1), 366), startDay: startDay,
+                              countedBefore: startDay == today ? counter.bytes(on: today) : 0,
+                              extraBytes: Int64(max(alreadyUsedGB, 0) * DataPackage.bytesPerGB),
+                              cost: cost.flatMap { $0 > 0 ? $0 : nil }, textDate: package.textDate)
+        memory.dataTold = 0
+        memory.cardTold = nil
+        Diary.note("A package started: \(Words.size(sizeGB)), \(days) days, from \(startDay)")
+        save(history: false)
+    }
+
+    /// The current card goes into the past cards when a package with another first day begins.
+    private func fileOldCard(before startDay: String) {
         if startDay != package.startDay {
             let old = packageState
             let calendar = Calendar.current
@@ -728,14 +789,85 @@ final class AppModel: ObservableObject {
                                           usedBytes: old.usedBytes, cost: package.cost, plan: package.plan), at: 0)
             }
         }
-        package = DataPackage(sizeGB: max(sizeGB, 0), days: min(max(days, 1), 366), startDay: startDay,
-                              countedBefore: startDay == today ? counter.bytes(on: today) : 0,
-                              extraBytes: Int64(max(alreadyUsedGB, 0) * DataPackage.bytesPerGB),
-                              cost: cost.flatMap { $0 > 0 ? $0 : nil }, textDate: package.textDate)
+    }
+
+    // MARK: 0.3 — a new SIM card, a different modem
+
+    /// A new SIM card in the same modem: the old card goes to the past cards and a new package starts today
+    /// with the last card's size and days (his pick); today's data before the swap stays with the old card.
+    func newSim(at moment: Date = Date(), byHand: Bool) {
+        let today = DayKey.of(moment)
+        // Already started today by a swap: nothing to do twice.
+        if package.startDay == today, package.startedBySwap == true, !byHand { return }
+        let old = package
+        fileOldCard(before: today)
+        package = SwapRule.newPackage(after: old, today: today, countedToday: counter.bytes(on: today))
         memory.dataTold = 0
         memory.cardTold = nil
-        Diary.note("A package started: \(Words.size(sizeGB)), \(days) days, from \(startDay)")
+        memory.todayTold = nil
+        swapNote = SwapNote(kind: .sim, at: moment, sizeGB: old.sizeGB, byHand: byHand)
+        note(byHand ? "New SIM card (said by hand): a new package of \(Words.size(old.sizeGB)) from today"
+                    : "New SIM card found: a new package of \(Words.size(old.sizeGB)) from today, as the last card", at: moment)
         save(history: false)
+    }
+
+    /// A different modem with the same card: its own count is the new base, so nothing of its past is counted
+    /// and nothing twice. The package stays.
+    func newModem(at moment: Date = Date(), byHand: Bool) {
+        counter.lastSeen = nil
+        deviceCounter.lastSeen = [:]
+        hangPoints = []
+        // Its text messages are only remembered: no flood of "new message" notices.
+        memory.seenMessages = []
+        memory.messagesSeeded = false
+        swapNote = SwapNote(kind: .modem, at: moment, byHand: byHand)
+        note(byHand ? "New modem (said by hand): the count goes on from its own count"
+                    : "Different modem found: the count goes on from its own count, nothing counted twice", at: moment)
+        save(history: false)
+    }
+
+    func dismissSwapNote() {
+        swapNote = nil
+        save(history: false)
+    }
+
+    private func note(_ words: String, at moment: Date) {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_GB")
+        formatter.dateFormat = "d MMM HH:mm"
+        textNotes.insert("\(formatter.string(from: moment)) \u{00B7} \(words)", at: 0)
+        textNotes = Array(textNotes.prefix(4))
+        Diary.note(words)
+    }
+
+    /// Looks for the modem at the routers of this Mac's network connections; takes the first that answers like it.
+    func findModem() {
+        guard live, !findBusy else { return }
+        findBusy = true
+        findWords = nil
+        Task { @MainActor in
+            var places = ModemClient.routers()
+            places.removeAll { $0 == self.modemAddress }
+            places.insert(self.modemAddress, at: 0)
+            var found: String?
+            for host in places where await ModemClient(host: host, quick: true).answersLikeTheModem() {
+                found = host
+                break
+            }
+            self.findBusy = false
+            if let found {
+                if found == self.modemAddress {
+                    self.findWords = "The modem answers at \(found)."
+                } else {
+                    self.modemAddress = found
+                    self.findWords = "Found at \(found). The address is changed."
+                    Diary.note("Find the modem: found at \(found)")
+                }
+                self.readNow()
+            } else {
+                self.findWords = "No modem found. Is it on, and on this Mac by cable or by its Wi-Fi?"
+            }
+        }
     }
 
     /// Only the amount, the days or the "already used" change; the count goes on.
@@ -795,6 +927,7 @@ final class AppModel: ObservableObject {
             package = kept.package; counter = kept.counter; places = kept.places
             memory = kept.memory; turnedOffByYou = kept.turnedOffByYou
             pastCards = kept.pastCards; deviceCounter = kept.deviceCounter; textNotes = kept.textNotes
+            seen = kept.seen; swapNote = kept.swapNote
         }
         if let data = try? Data(contentsOf: Places.historyFile), let kept = try? decoder.decode(History.self, from: data) {
             history = kept
@@ -812,6 +945,7 @@ final class AppModel: ObservableObject {
         var kept = Kept(package: package)
         kept.counter = counter; kept.places = places; kept.memory = memory; kept.turnedOffByYou = turnedOffByYou
         kept.pastCards = pastCards; kept.deviceCounter = deviceCounter; kept.textNotes = textNotes
+        kept.seen = seen; kept.swapNote = swapNote
         if let data = try? encoder.encode(kept), data != lastKept {
             lastKept = data
             try? data.write(to: Places.stateFile, options: .atomic)
@@ -844,6 +978,7 @@ final class AppModel: ObservableObject {
         speed: down \(Words.speed(r.downSpeed)) · up \(Words.speed(r.upSpeed))
         devices: \(r.devices.map(String.init) ?? "–") · Wi-Fi: \(r.wifiOn.map { $0 ? "on" : "off" } ?? "–")
         signal: \(r.rsrp.map { "\($0) dBm" } ?? "–") \(Words.signalWord(rsrp: r.rsrp)) · quality \(r.rsrq.map { "\($0)" } ?? "–") · noise margin \(r.sinr.map { "\($0)" } ?? "–")
+        modem number given: \(r.modemKey != nil) · SIM card number given: \(r.simKey != nil) (only these yes/no are shown)
         """
     }
 }

@@ -79,6 +79,32 @@ public enum Words {
         return line
     }
 
+    /// A day as "14 Dec", the same in every language setting.
+    public static func shortDay(_ date: Date, _ calendar: Calendar = .current) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_GB")
+        formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
+        formatter.dateFormat = "d MMM"
+        return formatter.string(from: date)
+    }
+
+    /// The forecast in one line, under the graph in the blue card:
+    /// "At this pace: used up 14 Dec, 6 days early", "At this pace: 210 GB left on 20 Dec",
+    /// "At this pace: about 120 GB by 20 Dec" (no size set).
+    public static func forecastLine(_ forecast: UsageForecast, _ calendar: Calendar = .current) -> String {
+        guard let atEnd = forecast.atEnd, let lastDay = forecast.lastDay else { return "" }
+        let end = shortDay(lastDay, calendar)
+        guard let size = forecast.sizeBytes else { return "At this pace: about \(data(atEnd)) by \(end)" }
+        if (forecast.used.last?.bytes ?? 0) >= size { return "The package is used up" }
+        if let runsOut = forecast.runsOut {
+            let early = calendar.dateComponents([.day], from: calendar.startOfDay(for: runsOut), to: calendar.startOfDay(for: lastDay)).day ?? 0
+            let tail = early == 1 ? ", 1 day early" : (early > 1 ? ", \(early) days early" : "")
+            return "At this pace: used up \(shortDay(runsOut, calendar))\(tail)"
+        }
+        return "At this pace: \(data(size - atEnd)) left on \(end)"
+    }
+
     /// What the pointer shows on the mark in the menu bar.
     public static func hover(mark: MarkState, reading: ModemReading?, package: PackageState?, sizeSet: Bool) -> String {
         var lines: [String] = []

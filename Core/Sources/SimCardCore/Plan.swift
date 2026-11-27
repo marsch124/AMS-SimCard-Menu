@@ -34,6 +34,8 @@ public struct DataPackage: Codable, Equatable {
     public var textDate: Date?
     /// The newest operator text about the share used that was taken.
     public var usedTextDate: Date?
+    /// 0.3: started by itself because a new SIM card was found; Vodafone's text then keeps this first day.
+    public var startedBySwap: Bool?
 
     public init(sizeGB: Double = 0, days: Int = 28, startDay: String, countedBefore: Int64 = 0, extraBytes: Int64 = 0,
                 cost: Double? = nil, plan: String? = nil, textDate: Date? = nil, usedTextDate: Date? = nil) {

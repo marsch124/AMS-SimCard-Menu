@@ -6,6 +6,8 @@ One small hand-drawn SIM card sits in the menu bar. Blue: the mobile internet is
 
 New in 0.2: the app reads the operator's own text messages and fills in the package size, the last day, the price and the share used by itself; it keeps past cards and what each cost; counts data for each device and for each hour; warns when today goes over what a day may use and sends a weekly summary on Sunday evening; has a Best spot page (the signal every second) and a speed test; can restart the modem when it hangs (off at first); shows English under Spanish texts, translated on the Mac; adds a "new card day" task to PARAGON's Inbox; and writes a small file for AMS Deck Mate. The window has seven pages now.
 
+New in 0.3: a small graph in the data card (the data used so far, the size of the package, the pace and the day the data would run out, with a line in words under the card); a new SIM card or a different modem is found by itself (a new package starts, or the count goes on, with a blue note in the panel); "Find the modem" in Settings, and "New SIM card" and "New modem" buttons for doing it by hand; opening the app again opens the panel.
+
 All values in this repository are invented.
 
 It is a personal app for an Apple Silicon Mac, macOS 15 or later. Use it at your own risk.

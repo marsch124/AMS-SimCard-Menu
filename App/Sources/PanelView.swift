@@ -19,6 +19,7 @@ struct PanelView: View {
         VStack(alignment: .leading, spacing: 8) {
             header
             notice
+            swapNote
             dataCard
             tiles
             if let asking { confirm(asking) } else { buttons }
@@ -69,10 +70,20 @@ struct PanelView: View {
                 if !model.reachable {
                     Text("Is it switched on, and on this Mac by cable or by its Wi-Fi?").font(.caption).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
+                    // 0.3: a new modem may have another address.
+                    HStack(spacing: 6) {
+                        AppButton(title: model.findBusy ? "Looking\u{2026}" : "Find the modem", hue: Palette.data, full: false, id: "panelFindModem") {
+                            model.findModem()
+                        }
+                        if let words = model.findWords {
+                            Text(words).font(.caption).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
                 }
             }
             .padding(8).frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .accessibilityElement(children: .contain)
             .accessibilityIdentifier("offNote")
         case .needsYou(let reasons):
             VStack(alignment: .leading, spacing: 4) {
@@ -90,33 +101,76 @@ struct PanelView: View {
         }
     }
 
+    /// 0.3: a new SIM card or a different modem was found; stays until "OK".
+    @ViewBuilder private var swapNote: some View {
+        if let note = model.swapNote {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(note.title).font(.callout.weight(.semibold)).foregroundStyle(Palette.data.ink(scheme))
+                Text(note.body).font(.caption).fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 6) {
+                    Spacer(minLength: 0)
+                    if note.kind == .sim {
+                        AppButton(title: "Change\u{2026}", hue: Palette.data, full: false, id: "swapChange") {
+                            close()
+                            model.askChange = true
+                            model.showWindow(.newCard)
+                        }
+                    }
+                    AppButton(title: "OK", hue: Palette.data, id: "swapOK") { model.dismissSwapNote() }
+                }
+            }
+            .padding(8).frame(maxWidth: .infinity, alignment: .leading)
+            .background(Palette.data.pale(scheme), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("swapNote")
+        }
+    }
+
     // MARK: The data card
 
+    /// The blue card: the figure on the left, the small graph beside it (0.3, his pick 1 of 3), the forecast under both.
     private var dataCard: some View {
         let state = model.packageState
+        let forecast = model.forecast
         let fill = state.over ? Palette.danger.card(scheme) : Palette.data.card(scheme)
+        let showChart = !forecast.used.isEmpty
+        let line = Words.forecastLine(forecast)
+        let figure = Text(Words.data(model.sizeSet ? (state.leftBytes ?? 0) : state.usedBytes))
+            .font(.system(size: 28, weight: .semibold, design: .rounded)).foregroundStyle(.white)
+            .accessibilityIdentifier("dataFigure")
+        let heading = Text(model.sizeSet ? "Data left" : "Data used").font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.9))
+        let ofSize = Text("of \(Words.size(model.package.sizeGB))").font(.callout).foregroundStyle(.white.opacity(0.9))
+        let packageLine = Text(Words.packageLine(state)).font(.caption.weight(.medium)).foregroundStyle(.white)
+            .accessibilityIdentifier("packageLine")
         return VStack(alignment: .leading, spacing: 4) {
-            Text(model.sizeSet ? "Data left" : "Data used").font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.9))
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(Words.data(model.sizeSet ? (state.leftBytes ?? 0) : state.usedBytes))
-                    .font(.system(size: 28, weight: .semibold, design: .rounded)).foregroundStyle(.white)
-                    .accessibilityIdentifier("dataFigure")
-                if model.sizeSet {
-                    Text("of \(Words.size(model.package.sizeGB))").font(.callout).foregroundStyle(.white.opacity(0.9))
-                }
-            }
-            if let share = state.share {
-                GeometryReader { box in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(Color.white.opacity(0.28))
-                        Capsule().fill(Color.white).frame(width: max(5, box.size.width * min(max(1 - share, 0), 1)))
+            if showChart {
+                HStack(alignment: .top, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        heading
+                        figure
+                        if model.sizeSet { ofSize }
+                        packageLine
                     }
+                    .fixedSize()
+                    UsageChart(forecast: forecast, startDate: DayKey.date(model.package.startDay) ?? Date())
+                        .frame(maxWidth: .infinity).frame(height: 84)
                 }
-                .frame(height: 5)
-                .accessibilityIdentifier("dataBar")
+                if !line.isEmpty {
+                    Text(line).font(.caption.weight(.semibold))
+                        .foregroundStyle(forecast.runsOut != nil ? UsageChart.runOut : .white)
+                        .padding(.top, 2)
+                        .accessibilityIdentifier("forecastLine")
+                }
+            } else {
+                // Nothing counted in this package yet, or the days are over: the figure and the slim bar, as before.
+                heading
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    figure
+                    if model.sizeSet { ofSize }
+                }
+                if let share = state.share { slimBar(share) }
+                packageLine
             }
-            Text(Words.packageLine(state)).font(.caption.weight(.medium)).foregroundStyle(.white)
-                .accessibilityIdentifier("packageLine")
             if !model.sizeSet {
                 Text("No package size set. Set it under New card.").font(.caption).foregroundStyle(.white.opacity(0.9))
             }
@@ -126,6 +180,17 @@ struct PanelView: View {
         .background(fill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("dataCard")
+    }
+
+    private func slimBar(_ share: Double) -> some View {
+        GeometryReader { box in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.white.opacity(0.28))
+                Capsule().fill(Color.white).frame(width: max(5, box.size.width * min(max(1 - share, 0), 1)))
+            }
+        }
+        .frame(height: 5)
+        .accessibilityIdentifier("dataBar")
     }
 
     // MARK: Four tiles
@@ -289,3 +354,4 @@ struct PanelView: View {
         return "\(read) \u{00B7} modem \(model.modemAddress)"
     }
 }
+

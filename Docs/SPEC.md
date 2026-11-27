@@ -1,4 +1,4 @@
-# AMS SimCard Menu 0.1 (build 1, 27 Nov 2026) - Specification
+# AMS SimCard Menu 0.3 (build 6, 27 Nov 2026) - Specification
 
 ## Purpose
 
@@ -98,7 +98,7 @@ Head card "Connected devices" with the count. Without a login: "Type the modem's
 
 ## Settings window
 
-460 by 580 points. Header: the tile, "AMS SimCard Menu", the version. Three tabs: "Settings", "How it works", "What's new" (the one in use in full colour). At the bottom of every tab: "Version 0.1.1 (2)", the pale "Quit AMS SimCard Menu" and the full blue "Done" (Escape).
+460 by 580 points. Header: the tile, "AMS SimCard Menu", the version. Three tabs: "Settings", "How it works", "What's new" (the one in use in full colour). At the bottom of every tab: "Version 0.3 (6)", the pale "Quit AMS SimCard Menu" and the full blue "Done" (Escape).
 
 Settings tab, top to bottom:
 
@@ -219,6 +219,41 @@ The app talks to the modem's own page at `http://<address>`, with the header `Re
 ## What is tested
 
 Rule tests in `Core/Tests/SimCardCoreTests` (all values invented), run with `swift test --package-path Core`: the modem's questions and orders and how the answers are read (reading, login results, messages in hex, dates, balance-code flags, devices) and the rules above (counting, the package, the notices, the mark's state, reconnecting, places, the keeper's start order, the bar place, the one-copy rule). Screens are checked with `--snapshots` and with the pretend modem.
+
+## 0.3 (build 6), 27 Nov 2026 — a graph in the data card, new SIM card or new modem found by itself
+
+### The graph in the data card (panel)
+Layout: the left column holds "Data left", the figure, "of 330 GB" and the day line ("Day 16 of 28 · 3.4 GB a day"); the graph is on the right beside the big figure; ONE forecast line sits under both. The slim white bar (5 points) is drawn only when there is no graph. All marks are white on the blue card:
+- Size line: dashed, near the top, with the size written on it ("330 GB"). None when no size is set.
+- Used line: white, with a soft fill under it. It starts at the beginning of the first day the app counted in this package (the earliest key of `UsageCounter.days` on or after `startDay`; days before it are not known, so the line starts there), at the level of `extraBytes`. Rule: `ForecastRule.make` → `UsageForecast` (Core/Forecast.swift). A white dot at its end = now.
+- Pace line: dashed white from the dot, carried on to the last day, or to the size line when it reaches it first.
+- Last-day line: dashed, upright, at the right edge = the end of the last day. Dates under the graph: first day left, last day right.
+- Run-out mark: a golden yellow dot on the size line, a dashed yellow line down from it and a yellow date under it = the day the data runs out at the pace. Only when that comes before the end of the last day.
+Pace = counted in this package ÷ max(time counted, 1 day). "Counted" excludes `extraBytes` ("Already used", also what a Vodafone "used N %" text adds): they are in the level, not in the pace. The one-day minimum stops the first hours from looking like a whole day.
+Forecast line (`Words`): "At this pace: used up 14 Dec, 6 days early" (golden yellow; run-out before the last day), "At this pace: 210 GB left on 20 Dec" (white; the left figure at the last day), without a size "At this pace: about 120 GB by 20 Dec" (used at the last day). When everything is used: "The package is used up".
+No graph (and no forecast line; the slim bar returns) while nothing was counted in this package, or when the package is over (the card is red).
+
+### New SIM card, same modem
+Codes: the app reads `ziccid` (the SIM card) and `imei` (the modem) with every reading and keeps only a short code: the first 12 hex characters of the SHA-256 of the field's text (`Identity.key`, Core/Swap.swift; compared by `SwapRule.check`, remembered as `SwapRule.Seen` in `state.json` under `seen`). A blank value, or one that is only zeros, is ignored. The first sighting is only remembered (no news). The codes are kept in `state.json`; the numbers themselves never are.
+When the SIM code differs from the remembered one: the old package goes into `pastCards` (same rules as "Start new package" with another first day); a new package starts today with the last package's size and days (e.g. 330 GB, 28 days), the owner's pick; data used today before the swap is excluded (`countedBefore` = what the counter holds today); `extraBytes` = 0; the package is marked as started by a swap (`startedBySwap` = true, its `startDay` = today; `textDate` is kept from the old card so its older texts stay taken). The notice memory for data and days is cleared. News for the panel: blue note "New SIM card found at 12:30" with "A new package started today: 330 GB, as the last card." and the buttons "Change…" (opens the New card page with the "Change this package" form) and "OK" (hides the note).
+Vodafone's welcome text (`PackageFromTexts`) then corrects the size and the last day. When the text's first day (last day minus 27) is earlier than the swap day (the package's `startDay`, marked `startedBySwap`), the first day stays the swap day (the data before it belongs to the old card), and `days` is set so that the last day equals Vodafone's last day. A new card from a text with a later first day works as before.
+
+### New modem, same SIM card
+When the modem code differs from the remembered one (and the SIM code is the same or absent): the count base is reset (the next reading only sets the new base; nothing from the new modem's past is counted, nothing counted twice); the per-device counts are reset (they start again); the message memory is reset to "first look only remembers", so no flood of "new message" notices. The package is unchanged. News: blue note "Different modem found at 12:30" with "The count goes on; nothing is counted twice." and "OK". When both codes change at once, the SIM rule runs and the modem rule too.
+A new modem usually has its own password: typed in Settings as before; a password is tried once and never again by itself (unchanged).
+
+### By hand, in Settings (the Modem part)
+- A group "Changed the modem or the SIM card?" with two buttons, "New SIM card…" and "New modem…". Each first asks "Are you sure?" with "Cancel" and the action button, and does exactly the steps above (using the current reading's codes).
+- "Find the modem" beside the address: looks at the routers (gateway addresses) of this Mac's network connections and asks each the modem's status question (`modem_main_state` + `signalbar`, 2 s limit each; the current address is asked first); the first that answers like this modem fills the address field. It says "Found at 192.168.0.1" or "No modem found". The same button is in the panel's grey note when the modem does not answer.
+
+### Reopening
+Opening the app again while it runs (Finder, Raycast, AMS Deck Mate's SIM key) opens the panel under the mark (the app's reopen handler). Before 0.3 nothing visible happened. (`applicationShouldHandleReopen` → `StatusItemController.show()`). Only one copy runs, as before.
+
+### Guide and signs
+How it works: the data card part is rewritten for the graph; new part "New SIM card or new modem" after "New card"; The panel, Vodafone's texts, New card, First start, Settings and the password part updated. Signs in this app: six new signs (dashed size line, white used line with its dot, dashed pace line, dashed upright last-day line, golden yellow dot and date, blue note in the panel). The golden yellow dot means "something needs you" like everywhere else; the blue note is the data blue = the app's own news. The slim bar sign now says "only when there is no graph".
+
+### Not proven on the real modem yet (0.3)
+Swapping the SIM card and swapping the modem were tested with rule tests and the pretend modem only. "Find the modem" was not tried on the owner's network.
 
 ## Not proven on the real modem yet
 

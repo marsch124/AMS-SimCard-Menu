@@ -71,6 +71,8 @@ struct NewCardView: View {
         .padding(12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(hue.ink(scheme).opacity(scheme == .dark ? 0.08 : 0.05))
+        .onAppear(perform: takeAsk)
+        .onChange(of: model.askChange) { _, _ in takeAsk() }
     }
 
     private var state: PackageState { model.packageState }
@@ -273,6 +275,13 @@ struct NewCardView: View {
 
     private func gbText(_ value: Double) -> String {
         value == value.rounded() ? "\(Int(value))" : String(format: "%.1f", value)
+    }
+
+    /// The panel's "Change…" after a new SIM card was found opens the form straight away.
+    private func takeAsk() {
+        guard model.askChange else { return }
+        model.askChange = false
+        open(.change)
     }
 
     private func open(_ kind: FormKind) {

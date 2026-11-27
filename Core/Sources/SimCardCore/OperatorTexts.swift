@@ -153,6 +153,15 @@ public enum PackageFromTexts {
                                         sizeGB: package.sizeGB, usedBytes: state.usedBytes, cost: package.cost, plan: package.plan)
                 fresh = DataPackage(sizeGB: size, days: packageDays, startDay: start)
                 result.said.append("Vodafone's text: a new package of \(Words.size(size)) until \(Self.words(last)); the count starts again from \(Self.words(start))")
+            } else if start < package.startDay, package.startedBySwap == true {
+                // A card the app saw go in (0.3): its first day is the swap day, the data before it was the old card's.
+                // Vodafone's text gives the size and the last day.
+                let days = (calendar.dateComponents([.day], from: DayKey.date(package.startDay, calendar) ?? startDate, to: lastDate).day ?? (packageDays - 1)) + 1
+                fresh.sizeGB = size
+                fresh.days = min(max(days, 1), packageDays)
+                if size != package.sizeGB || fresh.days != package.days {
+                    result.said.append("Vodafone's text: the new card is \(Words.size(size)) until \(Self.words(last))")
+                }
             } else if start != package.startDay {
                 // The app's own guess (the day it was first started, no size) is replaced: the same card, now known.
                 fresh = DataPackage(sizeGB: size, days: packageDays, startDay: start, countedBefore: 0, extraBytes: package.extraBytes,

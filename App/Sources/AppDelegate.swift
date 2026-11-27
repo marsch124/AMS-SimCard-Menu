@@ -36,6 +36,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
         return arguments[index + 1]
     }
 
+    /// 0.3: opening the app again while it runs (Deck Mate's SIM key, Raycast, Finder) opens the panel.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        status?.show()
+        return false
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         let arguments = CommandLine.arguments
         // For checks: pictures of every screen with invented values, by day and by night.
@@ -297,7 +303,7 @@ enum Snapshots {
             let panels: [(String, AppModel.Example)] = [
                 ("panel-fine", .fine), ("panel-no-password", .noPassword), ("panel-low-battery", .lowBattery),
                 ("panel-nearly-used", .nearlyUsed), ("panel-offline", .offline), ("panel-unreachable", .unreachable),
-                ("panel-last-day", .lastDay), ("panel-over", .over), ("panel-no-size", .noSize),
+                ("panel-last-day", .lastDay), ("panel-over", .over), ("panel-no-size", .noSize), ("panel-new-sim", .newSim),
             ]
             for (name, kind) in panels {
                 save(PanelView(model: .sample(kind)).background(back).environment(\.colorScheme, scheme),

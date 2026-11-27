@@ -42,6 +42,9 @@ public struct ModemReading: Equatable {
     public var sinr: Double?
     public var cellID = ""
     public var firmware = ""
+    /// 0.3: short scrambled codes of the modem's and the SIM card's own numbers; nil while the modem keeps them back.
+    public var modemKey: String?
+    public var simKey: String?
 
     public init() {}
 
@@ -89,6 +92,8 @@ public struct ModemReading: Equatable {
         sinr = number("detail_cell_sinr")
         cellID = f["detail_cell_id"] ?? ""
         firmware = f["cr_version"] ?? ""
+        modemKey = Identity.key(f["imei"])
+        simKey = Identity.key(f["ziccid"])
     }
 
     /// The modem gives only its coarse level (0 to 4 bars), no percentage: his modem does that off the charger
@@ -124,5 +129,7 @@ public enum ReadingFields {
         "realtime_tx_bytes", "realtime_rx_bytes", "realtime_tx_thrpt", "realtime_rx_thrpt", "realtime_time",
         "monthly_tx_bytes", "monthly_rx_bytes", "monthly_time", "sta_count", "wifi_cur_state", "SSID1",
         "lte_rsrp", "rscp", "detail_cell_rsrq", "detail_cell_sinr", "detail_cell_id", "cr_version",
+        // 0.3: the modem's and the SIM card's own numbers, to see a new modem or a new card (only a code is kept).
+        "imei", "ziccid",
     ]
 }

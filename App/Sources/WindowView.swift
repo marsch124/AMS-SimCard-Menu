@@ -102,7 +102,7 @@ struct WindowView: View {
 // MARK: Invented values, for pictures and checks
 
 extension AppModel {
-    enum Example { case fine, noPassword, lowBattery, nearlyUsed, offline, unreachable, lastDay, over, noSize }
+    enum Example { case fine, noPassword, lowBattery, nearlyUsed, offline, unreachable, lastDay, over, noSize, newSim }
 
     /// A model with invented values that talks to nothing.
     static func sample(_ kind: Example) -> AppModel {
@@ -135,6 +135,7 @@ extension AppModel {
         case .lastDay: startOffset = -27
         case .over: startOffset = -30; usedGB = 96.2
         case .noSize: size = 0
+        case .newSim: model.swapNote = SwapNote(kind: .sim, at: noon.addingTimeInterval(-1800), sizeGB: 100)
         }
         model.reading = ModemReading(fields: fields)
         model.readAt = noon

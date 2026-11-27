@@ -1,6 +1,7 @@
 import CoreLocation
 import Foundation
 import Security
+import SystemConfiguration
 import SimCardCore
 
 /// Talks to the modem's own web page, on the local network only. Nothing here reaches the internet.
@@ -9,11 +10,12 @@ final class ModemClient {
     var host: String
     private let session: URLSession
 
-    init(host: String) {
+    /// `quick`: a 2-second limit, for "Find the modem".
+    init(host: String, quick: Bool = false) {
         self.host = host
         let config = URLSessionConfiguration.ephemeral
-        config.timeoutIntervalForRequest = 5
-        config.timeoutIntervalForResource = 8
+        config.timeoutIntervalForRequest = quick ? 2 : 5
+        config.timeoutIntervalForResource = quick ? 2 : 8
         config.waitsForConnectivity = false
         config.requestCachePolicy = .reloadIgnoringLocalCacheData
         session = URLSession(configuration: config)
@@ -40,6 +42,26 @@ final class ModemClient {
     func read(_ fields: [String]) async -> [String: String]? {
         guard let data = await get(ModemAPI.getPath(fields: fields)) else { return nil }
         return ModemAPI.flatFields(data)
+    }
+
+    /// True when the address answers the modem's status question the way this modem does.
+    func answersLikeTheModem() async -> Bool {
+        guard let fields = await read(["modem_main_state", "signalbar"]) else { return false }
+        return fields["modem_main_state"] != nil
+    }
+
+    /// The routers of this Mac's network connections, the main one first ("192.168.188.1", …).
+    static func routers() -> [String] {
+        guard let store = SCDynamicStoreCreate(nil, "AMS SimCard Menu" as CFString, nil, nil) else { return [] }
+        var found: [String] = []
+        if let global = SCDynamicStoreCopyValue(store, "State:/Network/Global/IPv4" as CFString) as? [String: Any],
+           let router = global["Router"] as? String { found.append(router) }
+        let keys = SCDynamicStoreCopyKeyList(store, "State:/Network/Service/.*/IPv4" as CFString) as? [String] ?? []
+        for key in keys.sorted() {
+            if let values = SCDynamicStoreCopyValue(store, key as CFString) as? [String: Any],
+               let router = values["Router"] as? String, !found.contains(router) { found.append(router) }
+        }
+        return found
     }
 
     /// The raw answer to an order; nil when the modem did not answer.
