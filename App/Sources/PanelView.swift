@@ -35,6 +35,8 @@ struct PanelView: View {
         }
         .padding(12)
         .frame(width: Self.width)
+        // The panel never takes the keyboard, so no button wears the keyboard's ring.
+        .focusEffectDisabled()
         .accessibilityIdentifier("panel")
     }
 

@@ -21,6 +21,16 @@ xcodebuild -scheme "AMS SimCard Menu" -configuration Release -derivedDataPath bu
 Tools/install.sh
 ```
 
+## Pictures
+
+All values in these pictures are invented.
+
+![The panel by day](Docs/pictures/panel-fine-day.png) ![The panel by night](Docs/pictures/panel-fine-night.png)
+
+![The Graphs page](Docs/pictures/window-graphs-day.png)
+
+![The mark in the menu bar: blue, amber, grey](Docs/pictures/menubar-day.png)
+
 ## Rule tests
 
 ```
