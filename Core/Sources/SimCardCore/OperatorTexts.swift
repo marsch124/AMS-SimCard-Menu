@@ -123,6 +123,15 @@ public enum PackageFromTexts {
     /// A top-up up to this many days before a package's first day counts as that card's price.
     public static let topUpWindow = 3
 
+    /// "2026-12-20" as "20 Dec 2026".
+    static func words(_ day: String) -> String {
+        guard let date = DayKey.date(day) else { return day }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_GB")
+        formatter.dateFormat = "d MMM yyyy"
+        return formatter.string(from: date)
+    }
+
     public static func apply(_ messages: [TextMessage], to package: DataPackage, counter: UsageCounter,
                              calendar: Calendar = .current) -> Result {
         var result = Result(package: package, ended: nil, said: [])
@@ -136,18 +145,23 @@ public enum PackageFromTexts {
            let startDate = calendar.date(byAdding: .day, value: -(packageDays - 1), to: lastDate) {
             let start = DayKey.of(startDate, calendar)
             var fresh = result.package
-            if start != package.startDay {
-                // A new card or a renewal: the old package is over.
+            if start > package.startDay, package.sizeGB > 0 || package.textDate != nil {
+                // A newer card or a renewal: the old package is over.
                 let state = PackageRules.state(package, counter: counter, now: Date(), calendar: calendar)
                 let oldLast = state.lastDay.map { DayKey.of($0, calendar) } ?? package.startDay
                 result.ended = PastCard(startDay: package.startDay, lastDay: min(oldLast, DayKey.of(calendar.date(byAdding: .day, value: -1, to: startDate) ?? startDate, calendar)),
                                         sizeGB: package.sizeGB, usedBytes: state.usedBytes, cost: package.cost, plan: package.plan)
                 fresh = DataPackage(sizeGB: size, days: packageDays, startDay: start)
-                result.said.append("Vodafone's text: a package of \(Words.size(size)) until \(last); the count starts again from \(start)")
+                result.said.append("Vodafone's text: a new package of \(Words.size(size)) until \(Self.words(last)); the count starts again from \(Self.words(start))")
+            } else if start != package.startDay {
+                // The app's own guess (the day it was first started, no size) is replaced: the same card, now known.
+                fresh = DataPackage(sizeGB: size, days: packageDays, startDay: start, countedBefore: 0, extraBytes: package.extraBytes,
+                                    cost: package.cost, plan: package.plan)
+                result.said.append("Vodafone's text: this card is \(Words.size(size)) from \(Self.words(start)) until \(Self.words(last))")
             } else if size != package.sizeGB || package.days != packageDays {
                 fresh.sizeGB = size
                 fresh.days = packageDays
-                result.said.append("Vodafone's text: the package is \(Words.size(size)) until \(last)")
+                result.said.append("Vodafone's text: the package is \(Words.size(size)) until \(Self.words(last))")
             }
             fresh.textDate = date
             fresh.cost = fresh.cost ?? package.cost.flatMap { start == package.startDay ? $0 : nil }
@@ -159,6 +173,7 @@ public enum PackageFromTexts {
         let startDate = DayKey.date(start, calendar) ?? Date()
 
         // 2. The price: the top-ups from a few days before the first day up to that day, if none was typed.
+        //    (A package found the same way as before keeps its cost and plan.)
         if result.package.cost == nil {
             let from = DayKey.of(calendar.date(byAdding: .day, value: -topUpWindow, to: startDate) ?? startDate, calendar)
             let euros = texts.reduce(0.0) { sum, item in

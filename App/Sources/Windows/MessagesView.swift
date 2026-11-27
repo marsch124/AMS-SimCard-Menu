@@ -1,5 +1,9 @@
+import NaturalLanguage
 import SwiftUI
 import SimCardCore
+#if canImport(Translation)
+import Translation
+#endif
 
 /// The Messages page: the SIM card's text messages, newest first, and a small form to write one.
 struct MessagesView: View {
@@ -14,6 +18,10 @@ struct MessagesView: View {
     @State private var sendState: SendState = .none
     @State private var hint: String?
     @State private var confirming: String?
+    @State private var englishFailed = false
+    #if canImport(Translation)
+    @State private var translationConfig: TranslationSession.Configuration?
+    #endif
     @Environment(\.colorScheme) private var scheme
 
     private let hue = Palette.messages
@@ -29,7 +37,66 @@ struct MessagesView: View {
         .padding(12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(hue.ink(scheme).opacity(scheme == .dark ? 0.08 : 0.05))
-        .onAppear { model.loadMessages() }
+        .onAppear { model.loadMessages(); startEnglish() }
+        .onChange(of: pendingKey) { _, _ in startEnglish() }
+        #if canImport(Translation)
+        .translationTask(translationConfig) { session in
+            let pending = pendingEnglish
+            guard !pending.isEmpty else { return }
+            do {
+                let requests = pending.map { TranslationSession.Request(sourceText: $0.text, clientIdentifier: $0.id) }
+                let responses = try await session.translations(from: requests)
+                for response in responses {
+                    if let id = response.clientIdentifier { model.translations[id] = response.targetText }
+                }
+                englishFailed = false
+            } catch {
+                englishFailed = true
+            }
+        }
+        #endif
+    }
+
+    // MARK: English texts (translated on this Mac)
+
+    /// A text that should also be shown in English: the operator's, or one that reads as Spanish.
+    private func wantsEnglish(_ m: TextMessage) -> Bool {
+        guard m.incoming, !m.text.isEmpty else { return false }
+        if OperatorTexts.isOperator(m.number) { return true }
+        let recognizer = NLLanguageRecognizer()
+        recognizer.processString(m.text)
+        return recognizer.dominantLanguage == .spanish
+    }
+
+    private var pendingEnglish: [TextMessage] {
+        model.messages.filter { wantsEnglish($0) && model.translations[$0.id] == nil }
+    }
+
+    private var pendingKey: String { pendingEnglish.map(\.id).joined(separator: ",") }
+
+    /// Asks for the translation of the texts that have none yet (one batch).
+    private func startEnglish() {
+        #if canImport(Translation)
+        guard model.live, !pendingEnglish.isEmpty else { return }
+        if translationConfig == nil {
+            translationConfig = TranslationSession.Configuration(source: Locale.Language(identifier: "es"),
+                                                                 target: Locale.Language(identifier: "en"))
+        } else {
+            translationConfig?.invalidate()
+        }
+        #endif
+    }
+
+    private var englishNote: some View {
+        HStack(spacing: 8) {
+            Text("English is not available yet: the Mac may ask to download the Spanish language once.")
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            AppButton(title: "Try again", hue: hue, full: false, id: "messagesEnglishRetry") {
+                englishFailed = false
+                startEnglish()
+            }
+        }
+        .accessibilityIdentifier("messagesEnglishNote")
     }
 
     private var loggedIn: Bool { model.reading?.loggedIn == true }
@@ -40,6 +107,7 @@ struct MessagesView: View {
             if !loggedIn {
                 notLoggedIn
             } else {
+                if englishFailed { englishNote }
                 actions
                 if writing { form }
                 if model.messages.isEmpty {
@@ -211,10 +279,22 @@ struct MessagesView: View {
                     Text(m.isDraft ? "draft" : "sent").font(.caption).foregroundStyle(.secondary)
                 }
             }
-            Text(m.text).font(.callout)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .textSelection(.enabled)
+            if let english = model.translations[m.id], wantsEnglish(m) {
+                Text(m.text).font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .textSelection(.enabled)
+                (Text("English ").font(.caption.weight(.semibold)).foregroundColor(hue.ink(scheme)) + Text(english).font(.callout))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .textSelection(.enabled)
+                    .accessibilityIdentifier("messageEnglish-\(m.id)")
+            } else {
+                Text(m.text).font(.callout)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .textSelection(.enabled)
+            }
             if confirming == m.id {
                 HStack(spacing: 8) {
                     Text("Delete this message? It cannot be brought back.").font(.caption)

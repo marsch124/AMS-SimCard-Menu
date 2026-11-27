@@ -69,6 +69,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
             }
             return
         }
+        // For checks: what the operator's texts on the modem would change in the package, then quits. Saves nothing.
+        if arguments.contains("--texts") {
+            Task { @MainActor in
+                let client = ModemClient(host: self.value(after: "--modem") ?? UserDefaults.standard.string(forKey: "modemAddress") ?? "192.168.188.1")
+                if let password = Keychain.read(), await client.read(["loginfo"])?["loginfo"] != "ok" { _ = await client.login(password: password) }
+                let list = await client.messages() ?? []
+                let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .iso8601
+                let kept = (try? Data(contentsOf: Places.stateFile)).flatMap { try? decoder.decode(Kept.self, from: $0) }
+                let package = kept?.package ?? DataPackage(startDay: DayKey.of(Date()))
+                let result = PackageFromTexts.apply(list, to: package, counter: kept?.counter ?? UsageCounter())
+                print("messages \(list.count), operator texts read: \(OperatorTexts.all(list).count)")
+                print("before: \(package.sizeGB) GB, \(package.days) days from \(package.startDay), cost \(package.cost.map { String($0) } ?? "–"), extra \(package.extraBytes)")
+                let p = result.package
+                print("after:  \(p.sizeGB) GB, \(p.days) days from \(p.startDay), cost \(p.cost.map { String($0) } ?? "–"), plan \(p.plan ?? "–"), extra \(Words.data(p.extraBytes))")
+                print("ended card: \(result.ended.map { "\($0.startDay)–\($0.lastDay), \(Words.data($0.usedBytes))" } ?? "none")")
+                result.said.forEach { print("said: " + $0) }
+                NSApp.terminate(nil)
+            }
+            return
+        }
         // For checks: tells the running copy to read the modem now, then quits.
         if arguments.contains("--refresh") {
             tellRunningCopy(Self.refreshName, nil)

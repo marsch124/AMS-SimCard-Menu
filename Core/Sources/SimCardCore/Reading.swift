@@ -91,7 +91,25 @@ public struct ModemReading: Equatable {
         firmware = f["cr_version"] ?? ""
     }
 
-    /// The battery as one figure from 0 to 100, also when the modem only gives its coarse level.
+    /// The modem gives only its coarse level (0 to 4 bars), no percentage: his modem does that off the charger
+    /// (seen 27 Nov 2026: `battery_pers` "2", `battery_vol_percent` blank).
+    public var batteryCoarse: Bool { batteryPercent == nil && batteryLevel != nil }
+
+    /// Low: 20 % or less, or 1 bar or none of 4.
+    public var batteryLow: Bool {
+        if let batteryPercent { return batteryPercent <= 20 }
+        if let batteryLevel { return batteryLevel <= 1 }
+        return false
+    }
+
+    /// Fine again: 25 % or more, or 2 bars or more.
+    public var batteryFine: Bool {
+        if let batteryPercent { return batteryPercent >= 25 }
+        if let batteryLevel { return batteryLevel >= 2 }
+        return true
+    }
+
+    /// The battery as one figure from 0 to 100, also when the modem only gives its coarse level (for the graph).
     public var batteryShown: Int? {
         if let batteryPercent { return batteryPercent }
         return batteryLevel.map { $0 * 25 }

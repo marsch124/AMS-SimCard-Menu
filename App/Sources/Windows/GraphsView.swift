@@ -270,12 +270,13 @@ struct GraphsView: View {
 
     @Environment(\.colorScheme) private var scheme
     @State private var hoverDay: Int?
+    @State private var hoverHour: Int?
     @State private var hoverSpeed: Double?
     @State private var hoverSignal: Double?
     @State private var hoverBattery: Double?
 
     private var now: Date { model.now() }
-    private var plot: CGFloat { scrolls ? 74 : 50 }
+    private var plot: CGFloat { scrolls ? 74 : 38 }
 
     var body: some View {
         if scrolls {
@@ -286,8 +287,9 @@ struct GraphsView: View {
     }
 
     private var cards: some View {
-        VStack(spacing: scrolls ? 10 : 6) {
+        VStack(spacing: scrolls ? 10 : 4) {
             dataCard
+            hourCard
             speedCard
             signalCard
             batteryCard
@@ -310,7 +312,17 @@ struct GraphsView: View {
             return "\(Self.dayWords(days[i].day)) \u{00B7} \(Words.data(days[i].bytes))"
         }
         let used = Words.data(model.packageState.usedBytes)
-        return model.sizeSet ? "Data used \u{00B7} \(used) of \(Words.size(model.package.sizeGB))" : "Data used \u{00B7} \(used)"
+        var line = model.sizeSet ? "Data used \u{00B7} \(used) of \(Words.size(model.package.sizeGB))" : "Data used \u{00B7} \(used)"
+        if overToday, let budget = model.todayBudget {
+            line += " \u{00B7} today \(Words.data(model.usedToday)), \(Words.data(budget)) a day would last"
+        }
+        return line
+    }
+
+    /// Today has used more than the day's share: the bar is amber (amber = needs you).
+    private var overToday: Bool {
+        guard let budget = model.todayBudget else { return false }
+        return model.usedToday > budget
     }
 
     private var dataCard: some View {
@@ -335,7 +347,7 @@ struct GraphsView: View {
                                 let height = max(CGFloat(Double(day.bytes) / top) * (size.height - 4), 3)
                                 let rect = CGRect(x: x, y: size.height - height, width: barWidth, height: height)
                                 context.fill(Path(roundedRect: rect, cornerRadius: barWidth / 2),
-                                             with: .color(i == today ? Palette.data.card(scheme) : ink.opacity(0.42)))
+                                             with: .color(i == today ? (overToday ? Palette.needsYou.card(scheme) : Palette.data.card(scheme)) : ink.opacity(0.42)))
                             }
                         }
                         if let hoverDay, days.indices.contains(hoverDay) {
@@ -368,7 +380,7 @@ struct GraphsView: View {
                     }
                 }
             }
-            .frame(height: scrolls ? 90 : 56)
+            .frame(height: scrolls ? 90 : 34)
             .accessibilityIdentifier("graph-data-bars")
             GeometryReader { geo in
                 let slot = days.isEmpty ? geo.size.width : geo.size.width / CGFloat(days.count)
@@ -376,6 +388,67 @@ struct GraphsView: View {
                     ForEach([1, 7, 14, 21, 28].filter { $0 <= days.count }, id: \.self) { n in
                         Text("\(n)").font(.caption2).foregroundStyle(.secondary).fixedSize()
                             .frame(width: 24).offset(x: slot * (CGFloat(n) - 0.5) - 12)
+                    }
+                }
+            }
+            .frame(height: 13)
+        }
+    }
+
+    // MARK: Data per hour
+
+    private var hourHeading: String {
+        let hours = model.hourFigures
+        if let i = hoverHour, hours.indices.contains(i) {
+            let end = hours[i].hour.addingTimeInterval(3600)
+            return "\(graphHHMM(hours[i].hour))\u{2013}\(graphHHMM(end)) \u{00B7} \(Words.data(hours[i].bytes))"
+        }
+        return "Data per hour \u{00B7} \(Words.data(model.usedToday)) today"
+    }
+
+    private var hourCard: some View {
+        let hours = model.hourFigures
+        let top = max(Double(hours.map(\.bytes).max() ?? 0), 50 * 1_048_576)
+        let calendar = Calendar.current
+        return GraphCard(hue: Palette.data, mark: .simCard, heading: hourHeading, id: "graph-hours") {
+            GeometryReader { geo in
+                let slot = hours.isEmpty ? geo.size.width : geo.size.width / CGFloat(hours.count)
+                let barWidth = min(max(slot * 0.5, 3), 12)
+                Canvas { context, size in
+                    for (i, hour) in hours.enumerated() {
+                        let x = slot * (CGFloat(i) + 0.5) - barWidth / 2
+                        let height = max(CGFloat(Double(hour.bytes) / top) * (size.height - 3), 3)
+                        let rect = CGRect(x: x, y: size.height - height, width: barWidth, height: height)
+                        let current = i == hours.count - 1
+                        context.fill(Path(roundedRect: rect, cornerRadius: barWidth / 2),
+                                     with: .color(current ? Palette.data.card(scheme) : Palette.data.ink(scheme).opacity(0.42)))
+                    }
+                    if let hoverHour, hours.indices.contains(hoverHour) {
+                        let x = slot * (CGFloat(hoverHour) + 0.5)
+                        var p = Path()
+                        p.move(to: CGPoint(x: x, y: 0)); p.addLine(to: CGPoint(x: x, y: size.height))
+                        context.stroke(p, with: .color(Color.primary.opacity(0.35)), lineWidth: 1)
+                    }
+                }
+                .contentShape(Rectangle())
+                .onContinuousHover { phase in
+                    switch phase {
+                    case .active(let p):
+                        let i = Int(p.x / max(slot, 1))
+                        hoverHour = hours.indices.contains(i) ? i : nil
+                    case .ended: hoverHour = nil
+                    }
+                }
+            }
+            .frame(height: scrolls ? 56 : 30)
+            .accessibilityIdentifier("graph-hours-bars")
+            GeometryReader { geo in
+                let slot = hours.isEmpty ? geo.size.width : geo.size.width / CGFloat(hours.count)
+                ZStack(alignment: .topLeading) {
+                    ForEach(hours.indices.filter { [0, 6, 12, 18].contains(calendar.component(.hour, from: hours[$0].hour)) }, id: \.self) { i in
+                        Text(String(format: "%02d", calendar.component(.hour, from: hours[i].hour)))
+                            .font(.caption2).foregroundStyle(.secondary).fixedSize()
+                            .frame(width: 24).offset(x: slot * (CGFloat(i) + 0.5) - 12)
                     }
                 }
             }
@@ -444,7 +517,7 @@ struct GraphsView: View {
                               tickEvery: 3600, topLeft: "5 bars", plotHeight: plot, hue: Palette.signal,
                               hover: $hoverSignal, id: "graph-signal-plot")
                 }
-                Text("Move the modem and watch this line: higher is better.").font(.caption).foregroundStyle(.secondary)
+                if scrolls { Text("Move the modem and watch this line: higher is better.").font(.caption).foregroundStyle(.secondary) }
             }
         }
     }
@@ -456,7 +529,8 @@ struct GraphsView: View {
         let shown = hoverBattery.flatMap { GraphTime.nearest(samples, at: $0, now: now, span: History.keep) } ?? samples.last
         var heading = "Battery"
         if let shown, let level = shown.battery {
-            heading += " \u{00B7} \(level) %"
+            // His modem gives only 0 to 4 bars off the charger: then the heading says bars, not a made-up percent.
+            heading += model.reading?.batteryCoarse == true ? " \u{00B7} \(level / 25) of 4 bars" : " \u{00B7} \(level) %"
             if shown.charging { heading += " \u{00B7} charging" }
             if hoverBattery != nil { heading += " \u{00B7} \(graphHHMM(shown.t))" }
         }

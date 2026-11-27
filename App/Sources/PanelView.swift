@@ -132,15 +132,15 @@ struct PanelView: View {
 
     private var tiles: some View {
         let r = model.reachable ? model.reading : nil
-        let battery = r?.batteryShown
+        let battery = r.flatMap(Words.battery)
         return VStack(spacing: 6) {
             HStack(spacing: 6) {
                 tile("Signal", mark: .signal, hue: Palette.signal,
                      value: r.map { $0.connected || $0.signalBars != nil ? "\(Words.network($0.networkType)) \u{00B7} \(Words.bars($0.signalBars))" : "\u{2013}" } ?? "\u{2013}",
                      small: r.map { [$0.provider, $0.roaming ? "roaming" : ""].filter { !$0.isEmpty }.joined(separator: " \u{00B7} ") } ?? "",
-                     id: "tileSignal") { model.showWindow(.graphs) }
+                     id: "tileSignal") { model.showWindow(.spot) }
                 tile("Battery", mark: .battery, hue: Palette.battery,
-                     value: battery.map { "\($0) %" } ?? (r?.charging == true ? "Charging" : "\u{2013}"),
+                     value: battery ?? (r?.charging == true ? "Charging" : "\u{2013}"),
                      small: battery != nil ? (r?.charging == true ? "charging" : "") : (r != nil ? "the modem gives no level" : ""),
                      id: "tileBattery") { model.showWindow(.graphs) }
             }
@@ -176,7 +176,7 @@ struct PanelView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
-        .help(id == "tileDevices" ? "Opens the list of devices" : "Opens the graphs")
+        .help(id == "tileDevices" ? "Opens the list of devices" : (id == "tileSignal" ? "Opens Best spot: the signal every second" : "Opens the graphs"))
         .accessibilityIdentifier(id)
     }
 

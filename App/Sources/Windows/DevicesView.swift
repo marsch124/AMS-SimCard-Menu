@@ -16,7 +16,9 @@ struct DevicesView: View {
             if scrolls {
                 ScrollView { page.padding(.trailing, 6) }
             } else {
-                page.frame(maxHeight: .infinity, alignment: .top).clipped()
+                Color.clear.frame(maxHeight: .infinity).overlay(alignment: .top) {
+                    page.fixedSize(horizontal: false, vertical: true)
+                }.clipped()
             }
         }
         .padding(12)
@@ -35,6 +37,7 @@ struct DevicesView: View {
     private var page: some View {
         VStack(alignment: .leading, spacing: 10) {
             head
+            today
             if !loggedIn {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Type the modem\u{2019}s password in Settings to see the devices.").font(.callout)
@@ -70,6 +73,45 @@ struct DevicesView: View {
         .padding(.horizontal, 12).padding(.vertical, 9)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(hue.card(scheme), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+    }
+
+    // MARK: Data today
+
+    private var today: some View {
+        let ranking = model.deviceRanking
+        let biggest = max(ranking.map(\.bytes).max() ?? 1, 1)
+        return VStack(alignment: .leading, spacing: 6) {
+            Text("Data today").font(.headline).foregroundStyle(hue.ink(scheme))
+            if ranking.isEmpty {
+                Text("Counting starts now; the figures grow as the devices use data.")
+                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("devicesTodayEmpty")
+            } else {
+                ForEach(Array(ranking.enumerated()), id: \.offset) { _, item in
+                    let named = !item.name.isEmpty && item.name != "Unknown"
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text(named ? item.name : "No name").font(.callout.weight(.semibold))
+                                .foregroundStyle(named ? Color.primary : Color.secondary)
+                            Text(Words.data(item.bytes)).font(.callout)
+                        }
+                        GeometryReader { g in
+                            Capsule().fill(hue.card(scheme))
+                                .frame(width: max(4, g.size.width * Double(item.bytes) / Double(biggest)))
+                        }
+                        .frame(height: 5)
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("deviceToday-\(item.mac)")
+                }
+                Text("Counted by the modem for each device since the app first saw it; the first day may be short.")
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(hue.pale(scheme), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .accessibilityIdentifier("devicesToday")
     }
 
     private func row(_ d: ConnectedDevice) -> some View {

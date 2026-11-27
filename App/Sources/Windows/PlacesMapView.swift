@@ -75,6 +75,10 @@ struct PlacesMapView: View {
                         row(place)
                     }
                 }
+                if places.contains(where: { $0.signal != nil }) {
+                    Text("The purple figure is the average signal at that place.")
+                        .font(.caption).foregroundStyle(.secondary).accessibilityIdentifier("places-signal-note")
+                }
             }
         }
         .onAppear { fitAll() }
@@ -122,6 +126,17 @@ struct PlacesMapView: View {
             }
             Circle().fill(Palette.places.card(scheme)).frame(width: size, height: size)
                 .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
+        }
+        .overlay(alignment: .bottom) {
+            if let signal = place.signal {
+                Text("\(Self.dBm(signal))")
+                    .font(.caption2.weight(.semibold)).foregroundStyle(Palette.signal.ink(scheme))
+                    .padding(.horizontal, 4).padding(.vertical, 1)
+                    .background(Palette.signal.pale(scheme).opacity(1), in: Capsule())
+                    .background(Color(nsColor: .windowBackgroundColor).opacity(0.85), in: Capsule())
+                    .fixedSize().offset(y: size / 2 + 11)
+                    .accessibilityIdentifier("place-signal-\(place.id.uuidString)")
+            }
         }
         .overlay(alignment: .top) {
             if isHere {
@@ -176,6 +191,14 @@ struct PlacesMapView: View {
         return f.string(from: date)
     }
 
+    private static func dBm(_ rsrp: Int) -> String { rsrp < 0 ? "\u{2212}\(-rsrp) dBm" : "\(rsrp) dBm" }
+
+    /// "signal −105 dBm good", in purple; nothing before the first reading.
+    private func signalLine(_ place: Place) -> Text? {
+        guard let signal = place.signal else { return nil }
+        return Text("signal \(Self.dBm(signal)) \(Words.signalWord(rsrp: signal))").foregroundStyle(Palette.signal.ink(scheme))
+    }
+
     private func figure(_ place: Place) -> String {
         let n = place.days.count
         return "\(n) \(n == 1 ? "day" : "days") \u{00B7} \(Words.data(place.bytes))"
@@ -196,7 +219,8 @@ struct PlacesMapView: View {
                     VStack(alignment: .leading, spacing: 1) {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
                             Text(name).font(.body.weight(.semibold)).foregroundStyle(Palette.places.ink(scheme))
-                            Text(figure(place)).font(.body)
+                            if let signal = signalLine(place) { Text(figure(place)).font(.body) + Text(" \u{00B7} ").font(.body) + signal.font(.body) }
+                            else { Text(figure(place)).font(.body) }
                         }
                         Text(range(place)).font(.caption).foregroundStyle(.secondary)
                     }

@@ -45,7 +45,11 @@ struct NewCardView: View {
     @State private var daysText = "28"
     @State private var firstDay = Date()
     @State private var usedText = "0"
+    @State private var costText = ""
     @State private var hint: String?
+    /// The past card whose price is being typed (its first day), and the text typed.
+    @State private var pricing: String?
+    @State private var priceText = ""
     @Environment(\.colorScheme) private var scheme
 
     private let hue = Palette.data
@@ -59,7 +63,9 @@ struct NewCardView: View {
             if scrolls {
                 ScrollView { page.padding(.trailing, 6) }
             } else {
-                page.frame(maxHeight: .infinity, alignment: .top).clipped()
+                Color.clear.frame(maxHeight: .infinity).overlay(alignment: .top) {
+                    page.fixedSize(horizontal: false, vertical: true)
+                }.clipped()
             }
         }
         .padding(12)
@@ -72,10 +78,12 @@ struct NewCardView: View {
     private var page: some View {
         VStack(alignment: .leading, spacing: 12) {
             head
+            fromTexts
             tiles
             steps
             packageButtons
             if form != nil { formView }
+            pastCardsSection
             topUp
         }
     }
@@ -144,6 +152,55 @@ struct NewCardView: View {
             tile("DAYS LEFT", "\(max(state.daysLeft, 0))", state.daysLeft == 0 ? "today is the last day" : (state.over ? "over" : nil), plum, "tileDaysLeft")
             tile("USED SO FAR", Words.data(state.usedBytes),
                  state.share.map { "\(Int(($0 * 100).rounded())) % of the package" }, slate, "tileUsed")
+            priceTile
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private let clay = Hue(day: 0x8A2F3E, night: 0xE79AA6, fill: 0x8A2F3E, fillNight: 0x9C3F4F)
+
+    private var priceTile: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("PRICE").font(.caption2.weight(.semibold)).foregroundStyle(clay.ink(scheme))
+            if let cost = model.package.cost {
+                Text(Price.words(cost)).font(.headline).lineLimit(1).minimumScaleFactor(0.8)
+                if let each = Price.perGB(cost: cost, sizeGB: model.package.sizeGB) {
+                    Text("\(Price.words(each)) a GB").font(.caption2).foregroundStyle(.secondary).lineLimit(2)
+                }
+            } else {
+                Text("Not known").font(.headline).lineLimit(1).minimumScaleFactor(0.8)
+                Button { open(.change) } label: {
+                    Text("Type it").font(.caption2.weight(.medium)).foregroundStyle(clay.ink(scheme))
+                        .padding(.horizontal, 6).padding(.vertical, 1)
+                        .background(clay.pale(scheme), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                }
+                .buttonStyle(PressStyle())
+                .accessibilityIdentifier("tilePriceType")
+            }
+        }
+        .padding(.horizontal, 9).padding(.vertical, 7)
+        .frame(maxWidth: .infinity, minHeight: 56, maxHeight: .infinity, alignment: .topLeading)
+        .background(clay.pale(scheme), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+        .accessibilityIdentifier("tilePrice")
+    }
+
+    // MARK: Filled in from Vodafone's texts
+
+    @ViewBuilder private var fromTexts: some View {
+        if let date = model.package.textDate {
+            VStack(alignment: .leading, spacing: 3) {
+                let plan = model.package.plan.map { " \u{00B7} \($0)" } ?? ""
+                Text("Filled in from Vodafone\u{2019}s text of \(Self.day(date, weekday: false))\(plan)")
+                    .font(.caption.weight(.medium)).foregroundStyle(hue.ink(scheme))
+                    .accessibilityIdentifier("cardFromTexts")
+                if !model.textNotes.isEmpty {
+                    Text("What the texts changed").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                    ForEach(Array(model.textNotes.prefix(4).enumerated()), id: \.offset) { _, note in
+                        Text(note).font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            .accessibilityIdentifier("cardTextNotes")
         }
     }
 
@@ -154,7 +211,7 @@ struct NewCardView: View {
             if let note { Text(note).font(.caption2).foregroundStyle(.secondary).lineLimit(2) }
         }
         .padding(.horizontal, 9).padding(.vertical, 7)
-        .frame(maxWidth: .infinity, minHeight: 56, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: 56, maxHeight: .infinity, alignment: .topLeading)
         .background(h.pale(scheme), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier(id)
@@ -222,6 +279,7 @@ struct NewCardView: View {
         daysText = kind == .start ? "28" : "\(model.package.days)"
         firstDay = Date()
         usedText = kind == .start ? "0" : gbText(Double(model.package.extraBytes) / DataPackage.bytesPerGB)
+        costText = kind == .start ? "" : (model.package.cost.map { String(format: "%.2f", $0) } ?? "")
         hint = nil
         form = kind
     }
@@ -254,6 +312,9 @@ struct NewCardView: View {
                 TextField("0", text: $usedText).accessibilityIdentifier("cardUsed")
             }
             Text(RefillFacts.alreadyUsedNote).font(.caption).foregroundStyle(.secondary)
+            field("Price", unit: "\u{20AC} (optional)") {
+                TextField("15", text: $costText).accessibilityIdentifier("cardPrice")
+            }
             if starting {
                 Text(RefillFacts.oldCardStays).font(.caption).foregroundStyle(.secondary)
             }
@@ -285,13 +346,141 @@ struct NewCardView: View {
             hint = "Valid for: type a whole number of days, 1 or more."; return
         }
         guard let used = number(usedText) else { hint = "Already used: type a number of GB, or 0."; return }
+        let costTrim = costText.trimmingCharacters(in: .whitespaces)
+        var cost: Double?
+        if !costTrim.isEmpty {
+            guard let value = number(costTrim) else { hint = "Price: type a number of euros, or leave it empty."; return }
+            cost = value
+        }
         if form == .start {
-            model.startPackage(sizeGB: size, days: days, startDay: DayKey.of(firstDay), alreadyUsedGB: used)
+            model.startPackage(sizeGB: size, days: days, startDay: DayKey.of(firstDay), alreadyUsedGB: used, cost: cost)
         } else {
-            model.editPackage(sizeGB: size, days: days, alreadyUsedGB: used)
+            model.editPackage(sizeGB: size, days: days, alreadyUsedGB: used, cost: cost)
         }
         hint = nil
         form = nil
+    }
+
+    // MARK: Past cards
+
+    private func range(_ card: PastCard) -> String {
+        "\(Self.day(DayKey.date(card.startDay), weekday: false)) \u{2013} \(Self.day(DayKey.date(card.lastDay), weekday: false))"
+    }
+
+    private var summaryLine: String? {
+        let last = Array(model.pastCards.prefix(3))
+        let priced = last.filter { ($0.cost ?? 0) > 0 }
+        guard !priced.isEmpty else { return nil }
+        let average = priced.compactMap(\.cost).reduce(0, +) / Double(priced.count)
+        let spanDays = priced.map { card -> Int in
+            guard let a = DayKey.date(card.startDay), let b = DayKey.date(card.lastDay) else { return PackageFromTexts.packageDays }
+            return max(1, (Calendar.current.dateComponents([.day], from: a, to: b).day ?? 0) + 1)
+        }
+        let days = Int((Double(spanDays.reduce(0, +)) / Double(spanDays.count)).rounded())
+        var parts: [String] = []
+        if let month = Price.perMonth(cost: average, days: days) { parts.append("\(Price.words(month)) a month on average") }
+        let totalGB = priced.reduce(0) { $0 + $1.sizeGB }
+        if let each = Price.perGB(cost: priced.compactMap(\.cost).reduce(0, +), sizeGB: totalGB) { parts.append("\(Price.words(each)) a GB") }
+        guard !parts.isEmpty else { return nil }
+        return "Last \(last.count) cards: " + parts.joined(separator: " \u{00B7} ")
+    }
+
+    private var pastCardsSection: some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Text("Past cards").font(.headline).foregroundStyle(slate.ink(scheme))
+            if model.pastCards.isEmpty {
+                Text("No past cards yet. When this card ends and the next one begins, it is kept here.")
+                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("pastCardsEmpty")
+            } else {
+                ForEach(model.pastCards) { pastRow($0) }
+                if let line = summaryLine {
+                    Text(line).font(.callout.weight(.medium)).fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("pastCardsSummary")
+                }
+            }
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(slate.pale(scheme), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .accessibilityIdentifier("pastCards")
+    }
+
+    private func pastRow(_ card: PastCard) -> some View {
+        let used = Double(card.usedBytes) / DataPackage.bytesPerGB
+        let share = card.sizeGB > 0 ? min(used / card.sizeGB, 1) : 0
+        return VStack(alignment: .leading, spacing: 3) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(range(card)).font(.callout.weight(.semibold))
+                if let cost = card.cost {
+                    Text(Price.words(cost) + (Price.perGB(cost: cost, sizeGB: card.sizeGB).map { " \u{00B7} \(Price.words($0)) a GB" } ?? ""))
+                        .font(.callout)
+                }
+                Spacer(minLength: 0)
+                if pricing != card.startDay {
+                    Button { pricing = card.startDay; priceText = card.cost.map { String(format: "%.2f", $0) } ?? "" } label: {
+                        Text("Price").font(.caption.weight(.medium)).foregroundStyle(clay.ink(scheme))
+                            .padding(.horizontal, 8).padding(.vertical, 2)
+                            .background(clay.pale(scheme), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                    }
+                    .buttonStyle(PressStyle())
+                    .accessibilityIdentifier("pastPrice-\(card.startDay)")
+                }
+            }
+            Text(card.sizeGB > 0
+                 ? "\(String(format: "%.1f", used)) GB of \(Words.size(card.sizeGB))"
+                 : "\(Words.data(card.usedBytes)) used")
+                .font(.callout)
+            if card.sizeGB > 0 {
+                ZStack(alignment: .leading) {
+                    Capsule().fill(slate.ink(scheme).opacity(0.18))
+                    GeometryReader { g in Capsule().fill(slate.card(scheme)).frame(width: g.size.width * share) }
+                }
+                .frame(height: 5)
+            }
+            if let plan = card.plan { Text(plan).font(.caption).foregroundStyle(.secondary) }
+            if pricing == card.startDay {
+                HStack(spacing: 8) {
+                    Text("Price").font(.callout)
+                    TextField("15", text: $priceText).textFieldStyle(.roundedBorder).frame(width: 80)
+                        .accessibilityIdentifier("pastPriceField")
+                    Text("\u{20AC}").font(.caption).foregroundStyle(.secondary)
+                    AppButton(title: "Cancel", hue: slate, full: false, id: "pastPriceCancel") { pricing = nil }
+                        .keyboardShortcut(.cancelAction)
+                    AppButton(title: "Save", hue: slate, id: "pastPriceSave") {
+                        let trim = priceText.trimmingCharacters(in: .whitespaces)
+                        model.setCost(trim.isEmpty ? nil : number(trim), forPastCard: card.startDay)
+                        pricing = nil
+                    }
+                }
+            }
+        }
+        .padding(.horizontal, 10).padding(.vertical, 7)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(scheme == .dark ? Color.white.opacity(0.07) : Color.white, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+        .accessibilityIdentifier("pastCard-\(card.startDay)")
+    }
+
+    /// "15.00 € on 19 Dec 2025, 5.00 € and 10.00 € on 23 Nov 2026": the top-ups Vodafone's texts show, built
+    /// from the messages themselves; nil when there are none.
+    private var topUpsSeen: String? {
+        var items: [(euros: Double, day: String)] = []
+        for item in OperatorTexts.all(model.messages) {
+            if case .topUp(let euros, let day) = item.says { items.append((euros, day)) }
+            if items.count == 4 { break }
+        }
+        guard !items.isEmpty else { return nil }
+        var order: [String] = []
+        for item in items.reversed() where !order.contains(item.day) { order.append(item.day) }
+        let groups = order.map { day -> String in
+            let amounts = items.reversed().filter { $0.day == day }.map { Price.words($0.euros) }
+            let joined = amounts.count > 1 ? amounts.dropLast().joined(separator: ", ") + " and " + amounts.last! : amounts[0]
+            let f = DateFormatter()
+            f.locale = Locale(identifier: "en_US")
+            f.dateFormat = "d MMM yyyy"
+            return joined + " on " + (DayKey.date(day).map { f.string(from: $0) } ?? day)
+        }
+        return "Vodafone\u{2019}s texts on this card show top-ups that went through: " + groups.joined(separator: ", ") + "."
     }
 
     // MARK: Topping up
@@ -299,6 +488,10 @@ struct NewCardView: View {
     private var topUp: some View {
         VStack(alignment: .leading, spacing: 7) {
             Text(RefillFacts.topUpTitle).font(.headline).foregroundStyle(Palette.messages.ink(scheme))
+            if let seen = topUpsSeen {
+                Text(seen).font(.callout.weight(.medium)).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("cardTopUpsSeen")
+            }
             ForEach(0..<RefillFacts.ways.count, id: \.self) { index in
                 let item = RefillFacts.ways[index]
                 VStack(alignment: .leading, spacing: 1) {

@@ -120,10 +120,18 @@ final class RulesTests: XCTestCase {
     func testBatteryNoticeOnceUntilItIsFineAgain() {
         var memory = NoticeMemory()
         let low = ModemReading(fields: ["battery_vol_percent": "19", "battery_charging": "0"])
-        XCTAssertEqual(check(low, at: day(2027, 3, 1), &memory), [.batteryLow(percent: 19)])
+        XCTAssertEqual(check(low, at: day(2027, 3, 1), &memory), [.batteryLow(words: "19 %")])
         XCTAssertEqual(check(low, at: day(2027, 3, 1), &memory), [])
         _ = check(ModemReading(fields: ["battery_vol_percent": "19", "battery_charging": "1"]), at: day(2027, 3, 1), &memory)
-        XCTAssertEqual(check(low, at: day(2027, 3, 1), &memory), [.batteryLow(percent: 19)], "ready again after charging")
+        XCTAssertEqual(check(low, at: day(2027, 3, 1), &memory), [.batteryLow(words: "19 %")], "ready again after charging")
+    }
+
+    func testACoarseBatteryIsShownAsBarsAndOneBarIsLow() {
+        let two = ModemReading(fields: ["battery_pers": "2", "battery_charging": "0"])
+        XCTAssertEqual(Words.battery(two), "2 of 4 bars"); XCTAssertTrue(two.batteryCoarse); XCTAssertFalse(two.batteryLow)
+        var memory = NoticeMemory()
+        let one = ModemReading(fields: ["battery_pers": "1", "battery_charging": "0"])
+        XCTAssertEqual(check(one, at: day(2027, 3, 1), &memory), [.batteryLow(words: "1 of 4 bars")])
     }
 
     func testDataNoticesAtEightyAndAtAHundred() {

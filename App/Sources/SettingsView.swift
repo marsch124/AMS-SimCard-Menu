@@ -211,13 +211,27 @@ struct SettingsView: View {
                 toggle("Mobile internet lost, and back", $model.switches.internet, id: "noticeInternet")
                 toggle("New text message", $model.switches.message, id: "noticeMessage")
                 toggle("New card soon", $model.switches.cardEnds, id: "noticeCard")
-                small("Battery: at \(NoticeRules.batteryLow) % and not charging. Data: at \(Int(NoticeRules.nearlyUsed * 100)) % and at 100 % of the package. Internet: after one minute without it. New card: \(NoticeRules.cardWarnDays) days before the package ends, and on its last day.")
+                toggle("Much data today", $model.switches.today, id: "noticeToday")
+                toggle("Your week on Sunday evening", $model.switches.week, id: "noticeWeek")
+                small("Battery: at \(NoticeRules.batteryLow) % and not charging. Data: at \(Int(NoticeRules.nearlyUsed * 100)) % and at 100 % of the package. Internet: after one minute without it. New card: \(NoticeRules.cardWarnDays) days before the package ends, and on its last day. Today: when today goes over what a day may use so the card lasts. Week: Sunday from 19:00.")
             }
 
             block {
                 heading("Reconnect by itself", Palette.data)
                 toggle("Reconnect when the internet drops", $model.reconnectOn, id: "reconnectToggle")
                 small("After \(Int(Reconnect.after)) seconds without internet the app asks the modem to connect, at most every \(Int(Reconnect.pause / 60)) minutes. Never after you switched the internet off yourself.")
+            }
+
+            block {
+                heading("When the modem hangs", Palette.data)
+                toggle("Restart the modem when it hangs", $model.restartWhenStuck, id: "restartStuckToggle")
+                small("When the modem says it is connected but for 3 minutes things go out and nothing comes back, the app restarts it, at most once in 30 minutes, and tells you.")
+            }
+
+            block {
+                heading("PARAGON", plum)
+                toggle("New card day as a task", $model.paragonOn, hue: plum, id: "paragonToggle")
+                small("Two days before the card ends, the task \u{201C}Buy a new Vodafone SIM card\u{201D} goes into PARAGON\u{2019}s Inbox. PARAGON files it when it next opens. Nothing else in PARAGON is touched.")
             }
 
             block {
@@ -259,6 +273,9 @@ struct SettingsView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityIdentifier("settingsPage")
     }
+
+    /// PARAGON's own colour: used only for its block here.
+    private var plum: Hue { Hue(day: 0x57606B, night: 0xB4BDC8, fill: 0x57606B, fillNight: 0x6A7480) }
 
     private func saveModem() {
         let trimmed = address.trimmingCharacters(in: .whitespaces)

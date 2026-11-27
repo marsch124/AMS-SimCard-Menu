@@ -39,6 +39,13 @@ public enum Words {
         return type
     }
 
+    /// The battery as the modem gives it: "78 %", or "2 of 4 bars" when it gives only its coarse level.
+    public static func battery(_ reading: ModemReading) -> String? {
+        if let percent = reading.batteryPercent { return "\(percent) %" }
+        if let level = reading.batteryLevel { return "\(level) of 4 bars" }
+        return nil
+    }
+
     /// "3 bars", "1 bar".
     public static func bars(_ count: Int?) -> String {
         guard let count else { return "\u{2013}" }
@@ -82,7 +89,7 @@ public enum Words {
         }
         if let reading {
             if reading.connected { lines.append("\(network(reading.networkType)) \u{00B7} \(bars(reading.signalBars))") }
-            if let battery = reading.batteryShown { lines.append("Battery \(battery) %" + (reading.charging ? ", charging" : "")) }
+            if let battery = battery(reading) { lines.append("Battery \(battery)" + (reading.charging ? ", charging" : "")) }
             else if reading.charging { lines.append("Modem charging") }
         }
         if let package {

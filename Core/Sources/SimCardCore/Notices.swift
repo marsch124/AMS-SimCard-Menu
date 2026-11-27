@@ -61,7 +61,7 @@ public struct NoticeMemory: Codable, Equatable {
 }
 
 public enum Notice: Equatable {
-    case batteryLow(percent: Int)
+    case batteryLow(words: String)
     case dataNearlyUsed(percent: Int)
     case dataUsedUp
     case internetLost
@@ -88,11 +88,11 @@ public enum NoticeRules {
                              memory: inout NoticeMemory) -> [Notice] {
         var out: [Notice] = []
 
-        if let reading, let percent = reading.batteryShown {
-            if reading.charging || percent >= batteryFine { memory.batteryTold = false }
-            else if percent <= batteryLow, !memory.batteryTold {
+        if let reading, let words = Words.battery(reading) {
+            if reading.charging || reading.batteryFine { memory.batteryTold = false }
+            else if reading.batteryLow, !memory.batteryTold {
                 memory.batteryTold = true
-                if switches.battery { out.append(.batteryLow(percent: percent)) }
+                if switches.battery { out.append(.batteryLow(words: words)) }
             }
         }
 
@@ -167,8 +167,8 @@ public enum NoticeRules {
     /// The words of a notice: a short title and one line.
     public static func words(_ notice: Notice) -> (title: String, body: String) {
         switch notice {
-        case .batteryLow(let percent):
-            return ("Modem battery low", "The modem's battery is at \(percent) % and it is not charging.")
+        case .batteryLow(let words):
+            return ("Modem battery low", "The modem's battery is at \(words) and it is not charging.")
         case .dataNearlyUsed(let percent):
             return ("Data nearly used", "\(percent) % of your package is used.")
         case .dataUsedUp:
@@ -218,8 +218,8 @@ public enum Attention {
         if !passwordSet { reasons.append("Type the modem's password in Settings") }
         else if wrongPassword { reasons.append("The modem did not accept the password") }
         if !reading.simReady { reasons.append("The SIM card is not ready") }
-        if let percent = reading.batteryShown, percent <= NoticeRules.batteryLow, !reading.charging {
-            reasons.append("Modem battery at \(percent) %")
+        if reading.batteryLow, !reading.charging, let words = Words.battery(reading) {
+            reasons.append("Modem battery at \(words)")
         }
         if let package {
             if package.over { reasons.append("The package is over: time for a new card") }

@@ -192,6 +192,7 @@ extension AppModel {
         // 0.2: invented past cards, devices, texts, hours, best spot and a speed test.
         model.package.cost = 15
         model.package.plan = "Sample Prepago L"
+        model.package.textDate = start.addingTimeInterval(3600)
         let pastStart = calendar.date(byAdding: .day, value: startOffset - 28, to: noon) ?? noon
         let pastEnd = calendar.date(byAdding: .day, value: startOffset - 1, to: noon) ?? noon
         let olderStart = calendar.date(byAdding: .day, value: startOffset - 56, to: noon) ?? noon
@@ -205,10 +206,12 @@ extension AppModel {
                                                                          "02:00:00:00:00:01": Int64(0.6 * DataPackage.bytesPerGB),
                                                                          "02:00:00:00:00:03": 95 * 1_048_576]],
                                             names: ["02:00:00:00:00:01": "Kitchen iPad", "02:00:00:00:00:02": "Blue phone"])
-        model.textNotes = ["12 Mar 09:14 \u{00B7} Vodafone's text: a package of 100 GB until 24/03/2027; the count starts again from 2027-02-25",
+        model.textNotes = ["12 Mar 09:14 \u{00B7} Vodafone's text: a new package of 100 GB until 24 Mar 2027; the count starts again from 25 Feb 2027",
                            "12 Mar 09:14 \u{00B7} Vodafone's texts: top-ups of 15.00 \u{20AC} for this card"]
         model.messages.insert(TextMessage(id: "4", number: "Vodafone", text: "VF Info: Tienes 100GB y minutos nacionales ilimitados hasta 24/03/2027",
                                           date: noon.addingTimeInterval(-1_300_000), unread: false, incoming: true), at: 0)
+        model.messages.append(TextMessage(id: "5", number: "Vodafone", text: "VFInfo:Has realizado una recarga de 15.00 E el \(DayKey.of(start).split(separator: "-").reversed().joined(separator: "/")) a las 10:46",
+                                          date: start.addingTimeInterval(3000), unread: false, incoming: true))
         model.translations = ["4": "VF Info: You have 100GB and unlimited national minutes until 24/03/2027"]
         let hourShape: [Double] = [0.1, 0.05, 0.02, 0.02, 0.03, 0.05, 0.2, 0.4, 0.6, 0.5, 0.7, 0.9, 0.8, 0.6, 0.5, 0.4, 0.6, 0.9, 1.2, 1.4, 1.1, 0.8, 0.5, 0.3]
         for (index, share) in hourShape.enumerated() {

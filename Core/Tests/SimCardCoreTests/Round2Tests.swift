@@ -58,6 +58,16 @@ final class Round2Tests: XCTestCase {
         XCTAssertEqual(again.package, result.package)
     }
 
+    func testTheAppsOwnFirstDayIsReplacedNotKeptAsACard() {
+        let guess = DataPackage(startDay: "2027-02-10")
+        let counter = UsageCounter(days: ["2027-02-10": 3 * gb])
+        let texts = [text("4", "VF Info: Tienes 120GB y minutos nacionales ilimitados hasta 05/03/2027", at(2027, 2, 6, 11))]
+        let result = PackageFromTexts.apply(texts, to: guess, counter: counter, calendar: calendar)
+        XCTAssertNil(result.ended)
+        XCTAssertEqual(result.package.startDay, "2027-02-06")
+        XCTAssertEqual(PackageRules.state(result.package, counter: counter, now: at(2027, 2, 10), calendar: calendar).usedBytes, 3 * gb)
+    }
+
     func testAUsedTextOnlyRaisesTheCount() {
         let package = DataPackage(sizeGB: 100, days: 28, startDay: "2027-02-06", textDate: at(2027, 2, 6))
         let counter = UsageCounter(days: ["2027-02-20": 30 * gb])
