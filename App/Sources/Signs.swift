@@ -13,6 +13,20 @@ struct SignSwatch: View {
         case .simBlue: MarkView(mark: .simCard, size: 17, stroke: 1.83).foregroundStyle(Palette.data.ink(scheme))
         case .simAmber: MarkView(mark: .simCard, size: 17, stroke: 1.83).foregroundStyle(Palette.needsYou.ink(scheme))
         case .simGrey: MarkView(mark: .simCard, size: 17, stroke: 1.83).foregroundStyle(Color.secondary)
+        case .arrowBetter:
+            HStack(spacing: 2) {
+                Path { p in p.move(to: CGPoint(x: 5, y: 13)); p.addLine(to: CGPoint(x: 5, y: 3)); p.move(to: CGPoint(x: 1.5, y: 6.5)); p.addLine(to: CGPoint(x: 5, y: 3)); p.addLine(to: CGPoint(x: 8.5, y: 6.5)) }
+                    .stroke(Palette.signal.ink(scheme), style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round)).frame(width: 10, height: 16)
+            }
+        case .arrowWorse:
+            Path { p in p.move(to: CGPoint(x: 5, y: 3)); p.addLine(to: CGPoint(x: 5, y: 13)); p.move(to: CGPoint(x: 1.5, y: 9.5)); p.addLine(to: CGPoint(x: 5, y: 13)); p.addLine(to: CGPoint(x: 8.5, y: 9.5)) }
+                .stroke(Color.secondary, style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round)).frame(width: 10, height: 16)
+        case .mustard:
+            HStack(spacing: 2) {
+                ForEach([0x1266C8, 0x5B7B1F, 0x8A3FA8, 0x3A5F86, 0x7A6008] as [UInt32], id: \.self) { hex in
+                    RoundedRectangle(cornerRadius: 2).fill(Color(hex: hex)).frame(width: 5, height: 12)
+                }
+            }
         case .simCharging: MarkView(mark: .simCharging, size: 17, stroke: 1.83).foregroundStyle(Palette.data.ink(scheme))
         case .blue: dot(Palette.data)
         case .purple: dot(Palette.signal)

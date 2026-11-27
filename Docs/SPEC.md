@@ -15,7 +15,7 @@ ONE icon and nothing beside it: the hand-drawn SIM card mark (central icon libra
 | Look | Colour (day / night) | Rule (`Attention.state`, in `Notices.swift`) |
 |---|---|---|
 | Blue | `#1266C8` / `#4DA3FF` | The modem answers, nothing needs you, and the mobile internet is up |
-| Amber | `#B45309` / `#FBBF24` | The modem answers and at least one reason is true (below) |
+| Amber (golden yellow since 0.2) | `#9A7000` / `#FFC933` | The modem answers and at least one reason is true (below) |
 | Grey | 45 % white by day, 66 % white by night | The modem does not answer, or the internet is off with no reason to name |
 
 Reasons for amber, most pressing first, in the words shown:
@@ -167,7 +167,7 @@ Each colour means one thing in the whole app. There is no teal anywhere. "Ink" i
 | Orange (devices) | connected devices, the Wi-Fi | `#C2570C` | `#FB923C` | `#D0600E` | `#D4691A` |
 | Indigo (messages) | text messages and balance codes | `#4338CA` | `#A5B4FC` | `#4F46E5` | `#5B54E8` |
 | Brown (places) | places | `#8D5A2B` | `#D9A877` | `#8D5A2B` | `#99653A` |
-| Amber (needs you) | something needs you | `#B45309` | `#FBBF24` | `#B45309` | `#B8610F` |
+| Amber (needs you) | something needs you | `#9A7000` | `#FFC933` | `#A87B00` | `#B08400` |
 | Red (danger) | turning off, deleting, forgetting, a package that is over | `#C62828` | `#FF7B72` | `#C62828` | `#CF3A3A` |
 | Grey | off or not known | 45 % white | 66 % white | | |
 
@@ -222,6 +222,8 @@ Rule tests in `Core/Tests/SimCardCoreTests` (all values invented), run with `swi
 
 ## Not proven on the real modem yet
 
+(Updated in 0.2: see "Not proven on the real modem yet (0.2)" at the end of the 0.2 section. The battery lines below are out of date: see the 0.2 section.)
+
 The modem's page scripts were read, but these things were not yet tried on the real modem and the real SIM card:
 
 - Reading text messages, and the date format; writing and sending one (the order, and how the app waits for the result); letters outside the basic alphabet (the app writes emoji as two 4-digit units, the modem's own page writes one 5-digit number that it cannot read back); long messages and the 160 / 70 letter limit (not modelled); deleting; marking as read. Tag 3 (a sent message that likely failed) is treated as sent.
@@ -254,3 +256,78 @@ The modem's page scripts were read, but these things were not yet tried on the r
 ## 0.1.3 (build 4), 27 Nov 2026 — charging in the menu bar
 
 - His ask: "Could you also show if the item is charging?" While `battery_charging` is "1" (and the modem answers), the menu bar draws `AppMark.simCardCharging` (AMS-Icons 70d8680, "SIM charging"): the same card with a lightning bolt where the chip is. `MarkLook` is now a tone (fine / needsYou / off) plus `charging`; the colour rules did not change. The pointer words add "Modem charging" when the modem gives no level (`Words.hover`). New sign "Lightning bolt in the SIM card". 40 rule tests.
+
+## 0.2 (build 5), 27 Nov 2026 — texts, cards, hours, best spot
+
+His 15 picks (of 16 offered; "Night switch" was not picked). The course (his pick 16) is made apart and is not described here. The SimCard window now has seven pages: Graphs, Map, Messages, Balance code, New card, Devices, Best spot (`Section.spot`; Signal purple). Best spot has no panel link: the Signal tile opens it (was: Graphs).
+
+### Vodafone's texts (`OperatorTexts.swift`, `PackageFromTexts` in the same file)
+
+An incoming text is the operator's when its sender starts with "vodafone" (any case). `OperatorTexts.read` knows five forms (case-insensitive; the figures here are invented):
+- `Tienes 100GB y minutos ilimitados hasta 20/12/2026` → package: size 100 GB (comma or point as decimal), last day 2026-12-20.
+- `Has consumido el 90% de GB de tu tarifa` (also `Has consumido 100% …`) → used 90 % (capped at 100).
+- `Has realizado una recarga de 15.00 E el 18/12/2026 …` (E, € or EUR) → top-up 15.00 on 2026-12-18.
+- `Tu tarifa se renovara el 07/01/2027 00:00 Ten listos 15E de saldo` (also "renovará") → renews on that day, optional euros.
+- `Tu tarifa de prepago es Vodafone Prepago L` → plan name (up to a point, comma or " y tu").
+Anything else gives nil. A date needs day 1–31, month 1–12, year above 2000.
+
+`PackageFromTexts.apply(messages, package, counter)` runs when the messages are read (`AppModel.takeOperatorTexts`: every 60 s with the messages, and when Messages opens). Steps:
+1. The newest package text whose date is newer than `package.textDate`. The first day is the last day minus 27 days (`packageDays` 28). If that start is later than the current `startDay` AND the current package has a size or was already filled in from a text: a NEW CARD. The old package becomes a `PastCard` (first day, last day = the older of its own last day and the day before the new start, size, used bytes, cost, plan); the new package is `DataPackage(size, 28 days, start)` and `dataTold` and `cardTold` start fresh. If the start is later but the package is only the app's own guess (size 0 and never filled in): the guess is REPLACED (same card, now known: size, 28 days, start, `countedBefore` 0, extra bytes, cost and plan kept) and no past card is made. If the start is the same: only the size or days are corrected. `textDate` is set, so a text is taken once.
+2. The price, when `cost` is nil: the top-ups dated from 3 days before the first day (`topUpWindow` 3) up to the first day, inclusive, added up.
+3. The plan's name, when nil: the newest plan text, if its message day is not earlier than 3 days before the first day.
+4. Used: the newest used text dated on or after the first day, newer than `usedTextDate`, with a package size: said = percent × size. If said is more than the count (`PackageRules.state`), `extraBytes` grows by the difference; never less. `usedTextDate` is set either way.
+`AppModel` also keeps the last 8 lines of what the texts changed (`textNotes`, with time) for New card, and writes each to the diary. A `PastCard` with the same first day is replaced.
+
+### Past cards and price (`PastCard`, `Price`)
+`Kept.pastCards` (newest first, no limit). A card also goes in the list when "Start new package" is pressed with another first day (if the old one had data or a size); last day = the older of its own last day and the day before the new first day (not before its start). `Price.perGB` = cost / size (nil without both); `perMonth` = cost / days × 30.4; words "15.00 €". A price can be typed in the form (optional field) and on each past card (`setCost`). The summary line over the last 3 cards that have a price: average price → per month (average span of those cards in days), and total cost / total GB. Price tile colour: mustard `Hue(day 0x7A6008, night 0xE3C75A)` (wine red was too close to the danger red; changed at the sign check); past cards slate blue 0x2F5D8A.
+
+### Devices (`Devices.swift`)
+The modem's `station_list` is a history of connections: one row per join, the rows of devices on the modem now carry the newest `timestamp`. `DeviceRows.live` keeps the rows within 90 seconds of the newest time, one per hardware address (the one with more data if the same moment twice); rows with no time are all taken. Row bytes: `rx`/`tx` text ("123.89 MB") read with 1 KB = 1,024. `DeviceCounter` (kept 35 days): per device the last count seen; a first look only starts counting (nothing booked); a smaller count = new connection, all of it is new; a step of 200 GB or more is left out; booked on the day of the reading. "Data today" ranks the devices of today. Panel tile, Devices page and the count use the live list.
+
+### Hours (`UsageCounter.hours`)
+Bytes counted in each hour, key "yyyy-MM-dd HH", booked with every reading next to the day. 48 hours are kept (pruned when more than 50 keys). Graphs show the last 24 hours (the current hour full colour, labels 00 06 12 18; scale at least 50 MB). Files from 0.1 have no hours and open.
+
+### Today (`TodayRule`)
+Budget = (left + used today) / (days left + 1), i.e. what a day could use when the day began; nil without a size or when the package is over. Over = used today > budget (budget above 0). Effects: `Attention.state` adds the reason "… used today; … a day would last" (amber mark; not when the package is over or used up); today's bar in "Data used" is amber (`Palette.needsYou`); `NoticeRules.checkDay` tells "Much data today" once a day (`memory.todayTold`); switch `noticeSwitches.today`.
+
+### Week (`WeekRule`)
+`due`: Sunday and from 19:00 on (`WeekRule.hour`), and not told in this week (`weekKey`, weeks from Monday, ISO-style, `memory.weekTold`). `summary`: the 7 days up to and including today: total and busiest day. The notice "Your week of data" is told when the total is above 0: total, busiest weekday and bytes, days left of the card (or "ends today"). The week is marked told even when the switch (`noticeSwitches.week`) is off or the total is 0.
+
+### When the modem hangs (`HangRule`)
+Points (time, session down, session up, connected) are kept for 210 s. Stuck: the points of the last 195 s span at least 165 s, all connected, counts did not fall, up grew by 30,000 bytes or more and down by less than 3,000. Restart: only when `restartWhenStuck` is on, the app is logged in, no other work is going on, and the last such restart was at least 1,800 s ago. It writes the diary, posts "Modem restarted" (no switch of its own) and calls the normal restart.
+
+### PARAGON (`ParagonTask`)
+Due when `paragonOn`, the package is not over, days left ≤ 2 (`daysBefore`), and `memory.paragonTold` is not this package's first day. Only when PARAGON's shared folder exists on the Mac (otherwise nothing is made and the day is not marked). The app appends ONE line to `capture-outbox.jsonl` in that folder (creates the file if missing); never reads, changes or empties it. The line is PARAGON's `CaptureItem` as JSON: `id` (UUID), `text` ("Buy a new Vodafone SIM card (this one ends Sun 20 Dec)", the operator name from the modem's reading, date as "EEE d MMM" in English), `target` inbox, `asTask` true, `createdAt` (ISO 8601); a line break at the end. Check hook: `--paragon-outbox <path>` uses another file.
+
+### `now.json` for Deck Mate (`NowFile`)
+Written atomically with every reading to the app's own folder (`~/Library/Application Support/AMS SimCard Menu/now.json`; for checks the `--store` folder). Fields (format 1; do not rename without changing Deck Mate): `format` 1, `time` (ISO 8601), `version`, `tone` ("fine" | "needsYou" | "off" = the mark), `charging` (true only while the modem answers and charges), `dataLeft` (bytes, nil without a size), `dataWords` ("41.2 GB"; the data used when no size), `daysLeft` (nil when over), `signalBars` (nil when the modem does not answer). Only this side is built; Deck Mate's key comes in a Deck Mate release.
+
+### Speed test (`SpeedTest`, `SpeedFigure`)
+Cloudflare's public speed test, nothing about the user sent. Down: `https://speed.cloudflare.com/__down?bytes=25000000`, counted for up to 8 s (stops earlier when the 25 MB are in). Up: 2 MB posts to `/__up` for up to 4 s. Result: down and up in bits a second (shown as bytes a second with `Words.speed`), bytes used (about 10 to 30 MB), time. No answer → "The speed test did not get through". Timeouts: 10 s a request, 12 s all.
+
+### English texts (Messages page)
+Apple's Translation (macOS 15), Spanish → English, on this Mac. Shown for incoming operator texts and incoming texts the language recogniser takes for Spanish; one batch for those not yet translated, an indigo "English" label and the line under the text. If it is not available (language not downloaded) a note and "Try again". Translations are not kept between starts.
+
+### Best spot (`BestSpotView`)
+While the page is open (`spotOpen`) a timer reads `signalbar`, `lte_rsrp`, `rscp`, `detail_cell_sinr`, `network_type`, `ppp_status`, `loginfo` every 1 s; the last 60 s are kept. Trend: mean of the last 5 s against the mean of 5 to 15 s ago; above +2 dBm "Better" (purple arrow up), below −2 "Worse" (grey arrow down), else "About the same"; nothing until both have readings. The line scale is at least 20 dB tall from −110 up; a dot on the best reading. Places keep `signalSum` and `signalCount` (reading added when a place is known; average = rounded), shown as a purple dBm figure on the pin and "signal −105 dBm good" in the list. The speed test sits on the same page.
+
+### Battery (from the real modem)
+Off its charger the modem gives no percentage, only a coarse level 0 to 4 (`battery_pers` "2", `battery_vol_percent` blank); on the charger nothing at all. `ModemReading.batteryCoarse`, `batteryLow` (20 % or less, or level 0 or 1), `batteryFine` (25 % or more, or level 2 or more; true when nothing is given). `Words.battery`: "78 %" or "2 of 4 bars". The Battery tile, pointer words, graph heading, the amber reason and the notice use it. Before: a coarse level was turned into a made-up percentage (level × 25, so "50 %"). The graph still draws the coarse level as `batteryShown`.
+
+### Settings, notices, keys
+New settings (UserDefaults): `restartWhenStuck` (off at first), `paragonOn` (on at first). `noticeSwitches` gained `today` and `week` (on; a saved 0.1 value without them opens with them on). `NoticeMemory` gained `todayTold`, `weekTold`, `paragonTold`; `Kept` gained `pastCards`, `deviceCounter`, `textNotes`; `DataPackage` gained `cost`, `plan`, `textDate`, `usedTextDate`; `Place` gained `signalSum`, `signalCount`; `UsageCounter` gained `hours`. All are read tolerantly, so a 0.1 file opens. Settings blocks: Notices (7 switches), Reconnect by itself, When the modem hangs, PARAGON (the data blue (Palette.data; the slate grey first chosen shared grey with "off", changed at the sign check).
+
+### Checks from outside (new)
+`--texts [--modem <host>]`: reads the messages from the modem, prints how many operator texts were read and what they would change in the saved package; saves nothing. `--paragon-outbox <path>`: the PARAGON waiting list for this run.
+
+### Tests
+56 rule tests in `Core/Tests/SimCardCoreTests` (0.1.3 had 40; 16 are new in `Round2Tests.swift`: operator texts, a new card from a text, the first-day guess replaced, used text raises only, used text of an older card, price, hours, today, week, hang, devices and live rows, device counter, signal at a place, PARAGON task, tolerant reading, speed figure). Screens: `--snapshots` with invented values.
+
+### Not proven on the real modem yet (0.2)
+Proven on the real modem (read only): the operator's text forms above, the figures the app takes from them, the device history list, the coarse battery level, and the count against the modem's own count (a few MB apart over several GB). NOT tried for real: the four buttons, writing, deleting and marking texts, balance codes and their menus, changing Roaming or the network, the speed test, the English translation, the PARAGON line (PARAGON's side reading it), the restart when the modem hangs, and `now.json` read by Deck Mate (not built yet). The 0.1 list above still holds for the rest.
+
+
+### Sign check before 0.2 (27 Nov 2026)
+- "Needs you" was amber `#B45309`, nearly the devices' orange `#C2570C` by day: now golden yellow `#9A7000` / night `#FFC933` (fills `#A87B00` / `#B08400`). The menu bar mark, the notes in the panel and every amber word follow.
+- The Price tile was wine red, too close to the danger red: now mustard `#7A6008`. The five tiles on the New card page (blue, olive, plum, slate, mustard) only tell the tiles apart; one sign says so.
+- The PARAGON block in Settings was slate grey, which also means "off": now the data blue.

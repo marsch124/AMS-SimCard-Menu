@@ -104,7 +104,8 @@ enum Palette {
     static let devices = Hue(day: 0xC2570C, night: 0xFB923C, fill: 0xD0600E, fillNight: 0xD4691A)
     static let messages = Hue(day: 0x4338CA, night: 0xA5B4FC, fill: 0x4F46E5, fillNight: 0x5B54E8)
     static let places = Hue(day: 0x8D5A2B, night: 0xD9A877, fill: 0x8D5A2B, fillNight: 0x99653A)
-    static let needsYou = Hue(day: 0xB45309, night: 0xFBBF24, fill: 0xB45309, fillNight: 0xB8610F)
+    /// Golden yellow (0.2, sign check): the earlier amber B45309 was nearly the devices' orange by day.
+    static let needsYou = Hue(day: 0x9A7000, night: 0xFFC933, fill: 0xA87B00, fillNight: 0xB08400)
     static let danger = Hue(day: 0xC62828, night: 0xFF7B72, fill: 0xC62828, fillNight: 0xCF3A3A)
     /// The app's own colour: the main button, the tile, Settings.
     static let main = data

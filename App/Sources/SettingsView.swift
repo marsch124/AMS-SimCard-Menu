@@ -275,7 +275,8 @@ struct SettingsView: View {
     }
 
     /// PARAGON's own colour: used only for its block here.
-    private var plum: Hue { Hue(day: 0x57606B, night: 0xB4BDC8, fill: 0x57606B, fillNight: 0x6A7480) }
+    /// The PARAGON block is about the card's last day, so it takes the data blue: no colour of its own (grey means off).
+    private var plum: Hue { Palette.data }
 
     private func saveModem() {
         let trimmed = address.trimmingCharacters(in: .whitespaces)

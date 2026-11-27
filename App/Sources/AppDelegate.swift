@@ -315,7 +315,7 @@ enum Snapshots {
             }
             save(SettingsView(model: .sample(.fine), scrolls: false, startTab: .settings).frame(height: 900).background(back)
                     .environment(\.colorScheme, scheme), folder.appendingPathComponent("settings-whole-\(tag).png"))
-            save(SettingsView(model: .sample(.fine), scrolls: false, startTab: .guide).frame(height: 5200).background(back)
+            save(SettingsView(model: .sample(.fine), scrolls: false, startTab: .guide).frame(height: 8000).background(back)
                     .environment(\.colorScheme, scheme), folder.appendingPathComponent("settings-guide-whole-\(tag).png"))
             save(SettingsView(model: .sample(.fine), scrolls: false, startTab: .news).frame(height: 1300).background(back)
                     .environment(\.colorScheme, scheme), folder.appendingPathComponent("settings-news-whole-\(tag).png"))

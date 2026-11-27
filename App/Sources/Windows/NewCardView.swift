@@ -157,7 +157,8 @@ struct NewCardView: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    private let clay = Hue(day: 0x8A2F3E, night: 0xE79AA6, fill: 0x8A2F3E, fillNight: 0x9C3F4F)
+    /// Mustard: only for what a card cost (0.2). Kept clear of the danger red and of the amber "needs you".
+    private let clay = Hue(day: 0x7A6008, night: 0xE3C75A, fill: 0x7A6008, fillNight: 0x8C7012)
 
     private var priceTile: some View {
         VStack(alignment: .leading, spacing: 2) {
