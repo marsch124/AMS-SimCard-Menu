@@ -1,0 +1,58 @@
+name: AMSSimCardMenu
+options:
+  bundleIdPrefix: com.schabbauer
+  deploymentTarget:
+    macOS: "15.0"
+  createIntermediateGroups: true
+packages:
+  SimCardCore:
+    path: Core
+  # The central icon library: the SIM card and every other mark come from there.
+  AMSIcons:
+    url: https://github.com/marsch124/AMS-Icons
+    revision: 5bbe4919d6de1383cb2516e2b5e13aa0dbcfa97e
+targets:
+  AMSSimCardMenu:
+    type: application
+    platform: macOS
+    sources:
+      - App/Sources
+      - path: App/Resources
+        excludes:
+          - AppIcon.icns
+    info:
+      path: App/Config/Info.plist
+      properties:
+        CFBundleDisplayName: AMS SimCard Menu
+        CFBundleShortVersionString: "0.1"
+        CFBundleVersion: "1"
+        CFBundleIconFile: AppIcon
+        LSUIElement: true
+        LSApplicationCategoryType: public.app-category.utilities
+        # The modem answers on the local network only, over plain http.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        NSLocationUsageDescription: AMS SimCard Menu notes where the Mac is while it uses the modem, for its map of places. Only when you switch "Note places" on.
+        NSLocationWhenInUseUsageDescription: AMS SimCard Menu notes where the Mac is while it uses the modem, for its map of places. Only when you switch "Note places" on.
+    settings:
+      base:
+        PRODUCT_NAME: AMS SimCard Menu
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        PRODUCT_BUNDLE_IDENTIFIER: com.schabbauer.AMSSimCardMenu
+        SWIFT_VERSION: "5.0"
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: Apple Development
+        DEVELOPMENT_TEAM: D24ENP83QQ
+        ENABLE_HARDENED_RUNTIME: NO
+    dependencies:
+      - package: SimCardCore
+      - package: AMSIcons
+schemes:
+  AMS SimCard Menu:
+    build:
+      targets:
+        AMSSimCardMenu: all
+    run:
+      config: Release

@@ -1,0 +1,466 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1695D6F4F2ABEA16E97EED28 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B79694336F534DC8375ECC7 /* SettingsView.swift */; };
+		35418BDA23E1994DBFA792BC /* DevicesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB6E352593888F20E350A2B3 /* DevicesView.swift */; };
+		38A2E3D99A1C1631F12EDAEC /* Diary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A54A3CB20DEA9A51940D04A /* Diary.swift */; };
+		3B940ACAADDD28DCD52F4A13 /* ModemClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C87EC161236865573FD2BF0 /* ModemClient.swift */; };
+		7F17D6A61374C5B400EC7977 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8B623CA05CE52270CF10FD3 /* AppModel.swift */; };
+		8E6B8B1CFB7AA528B6719820 /* Icons.swift in Sources */ = {isa = PBXBuildFile; fileRef = A27F46330D186C4FA8B266E1 /* Icons.swift */; };
+		A1BA8EF27DD397D94C64FDF4 /* MessagesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20C6D67BCC14B9EF83B31541 /* MessagesView.swift */; };
+		A6153410F4FC97E15C2E47DC /* Keeper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8082B97D53A518842C8F9FA0 /* Keeper.swift */; };
+		A6E3F92CAB27D807C87CF5A7 /* WindowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 532D359C00B2273E66D21406 /* WindowView.swift */; };
+		AAD8E0C59753A447E26EA877 /* Signs.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCC900D0C2BEBA985A05A8B7 /* Signs.swift */; };
+		B9E95E1E4424E3E499E54DB2 /* PanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6F31C391717B410BFB1793A /* PanelView.swift */; };
+		C0828A25C66F36E2EA9A04A3 /* NewCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0E672D949646A928D2BF502 /* NewCardView.swift */; };
+		CA3E19E6533F6B1836405049 /* StatusItemController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DAFF624B8E139B52248B586 /* StatusItemController.swift */; };
+		CD037C28FFE9C3558ED59DB9 /* SimCardCore in Frameworks */ = {isa = PBXBuildFile; productRef = 20498A800EF0DC6BDE5A0DD2 /* SimCardCore */; };
+		CEDAAEFA70C07696FE506038 /* Guide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5604ABBEA6BD14C67E63226B /* Guide.swift */; };
+		D300ADF6A714544E4A1BCCFA /* AMSIcons in Frameworks */ = {isa = PBXBuildFile; productRef = 84DED9878C4A9E4660ACA1CB /* AMSIcons */; };
+		D3E2997D5CF1D15BA2D0DF37 /* GraphsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51C83F3CABD528143DA94C28 /* GraphsView.swift */; };
+		D7FF307545A764C805E6B8A9 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8030715C0AB989B2106DDA4 /* AppDelegate.swift */; };
+		E6B6787AA1600172C10626E0 /* BalanceCodeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28E133EFB2AAEEF1B7ACE8BF /* BalanceCodeView.swift */; };
+		E986F4B1F2C53B7B9C0D72AA /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 548C42EA6153BD18AD05CB53 /* AppIcon.icon */; };
+		F06703FA081086746FABA275 /* PlacesMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46112D7D815A38C936539A8B /* PlacesMapView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		19B46BED98A81BC7B27509E0 /* Core */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Core; path = Core; sourceTree = SOURCE_ROOT; };
+		20C6D67BCC14B9EF83B31541 /* MessagesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessagesView.swift; sourceTree = "<group>"; };
+		28E133EFB2AAEEF1B7ACE8BF /* BalanceCodeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BalanceCodeView.swift; sourceTree = "<group>"; };
+		3C87EC161236865573FD2BF0 /* ModemClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModemClient.swift; sourceTree = "<group>"; };
+		46112D7D815A38C936539A8B /* PlacesMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlacesMapView.swift; sourceTree = "<group>"; };
+		4A54A3CB20DEA9A51940D04A /* Diary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Diary.swift; sourceTree = "<group>"; };
+		4DAFF624B8E139B52248B586 /* StatusItemController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusItemController.swift; sourceTree = "<group>"; };
+		51C83F3CABD528143DA94C28 /* GraphsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GraphsView.swift; sourceTree = "<group>"; };
+		532D359C00B2273E66D21406 /* WindowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowView.swift; sourceTree = "<group>"; };
+		548C42EA6153BD18AD05CB53 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
+		5604ABBEA6BD14C67E63226B /* Guide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Guide.swift; sourceTree = "<group>"; };
+		8082B97D53A518842C8F9FA0 /* Keeper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keeper.swift; sourceTree = "<group>"; };
+		9B79694336F534DC8375ECC7 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		A0E672D949646A928D2BF502 /* NewCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewCardView.swift; sourceTree = "<group>"; };
+		A27F46330D186C4FA8B266E1 /* Icons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Icons.swift; sourceTree = "<group>"; };
+		A6F31C391717B410BFB1793A /* PanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelView.swift; sourceTree = "<group>"; };
+		BB62CEFBECBD63B01B17302C /* AMSSimCardMenu.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AMSSimCardMenu.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BB6E352593888F20E350A2B3 /* DevicesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevicesView.swift; sourceTree = "<group>"; };
+		BCC900D0C2BEBA985A05A8B7 /* Signs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Signs.swift; sourceTree = "<group>"; };
+		C8B623CA05CE52270CF10FD3 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		E8030715C0AB989B2106DDA4 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		17BEEDAF858145AC00F51F2E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CD037C28FFE9C3558ED59DB9 /* SimCardCore in Frameworks */,
+				D300ADF6A714544E4A1BCCFA /* AMSIcons in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		3ABD1E9BDC5D63BDFAEEB8CB /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				BB62CEFBECBD63B01B17302C /* AMSSimCardMenu.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		490E7D222D348A1A400B0EE5 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				548C42EA6153BD18AD05CB53 /* AppIcon.icon */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		B3B3A7A921BA7F50A5509C14 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				19B46BED98A81BC7B27509E0 /* Core */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		B4889EA2000689FEA337AA98 /* Windows */ = {
+			isa = PBXGroup;
+			children = (
+				28E133EFB2AAEEF1B7ACE8BF /* BalanceCodeView.swift */,
+				BB6E352593888F20E350A2B3 /* DevicesView.swift */,
+				51C83F3CABD528143DA94C28 /* GraphsView.swift */,
+				20C6D67BCC14B9EF83B31541 /* MessagesView.swift */,
+				A0E672D949646A928D2BF502 /* NewCardView.swift */,
+				46112D7D815A38C936539A8B /* PlacesMapView.swift */,
+			);
+			path = Windows;
+			sourceTree = "<group>";
+		};
+		C43613C9E52E1162A5DE2EA7 = {
+			isa = PBXGroup;
+			children = (
+				DBAF4278DC84807CD6D70C14 /* App */,
+				B3B3A7A921BA7F50A5509C14 /* Packages */,
+				3ABD1E9BDC5D63BDFAEEB8CB /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		CCD7E2F062419A6D17DAC4E0 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				E8030715C0AB989B2106DDA4 /* AppDelegate.swift */,
+				C8B623CA05CE52270CF10FD3 /* AppModel.swift */,
+				4A54A3CB20DEA9A51940D04A /* Diary.swift */,
+				5604ABBEA6BD14C67E63226B /* Guide.swift */,
+				A27F46330D186C4FA8B266E1 /* Icons.swift */,
+				8082B97D53A518842C8F9FA0 /* Keeper.swift */,
+				3C87EC161236865573FD2BF0 /* ModemClient.swift */,
+				A6F31C391717B410BFB1793A /* PanelView.swift */,
+				9B79694336F534DC8375ECC7 /* SettingsView.swift */,
+				BCC900D0C2BEBA985A05A8B7 /* Signs.swift */,
+				4DAFF624B8E139B52248B586 /* StatusItemController.swift */,
+				532D359C00B2273E66D21406 /* WindowView.swift */,
+				B4889EA2000689FEA337AA98 /* Windows */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		DBAF4278DC84807CD6D70C14 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				490E7D222D348A1A400B0EE5 /* Resources */,
+				CCD7E2F062419A6D17DAC4E0 /* Sources */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		2C45EA19067D84359C19AE46 /* AMSSimCardMenu */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4E70B9CD9BF321EA25874E3F /* Build configuration list for PBXNativeTarget "AMSSimCardMenu" */;
+			buildPhases = (
+				FF2578F03B77CC756A86640A /* Sources */,
+				7EDEB5A776317E7A983A473F /* Resources */,
+				17BEEDAF858145AC00F51F2E /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = AMSSimCardMenu;
+			packageProductDependencies = (
+				20498A800EF0DC6BDE5A0DD2 /* SimCardCore */,
+				84DED9878C4A9E4660ACA1CB /* AMSIcons */,
+			);
+			productName = AMSSimCardMenu;
+			productReference = BB62CEFBECBD63B01B17302C /* AMSSimCardMenu.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		E285A959EB57D60EA6ED0C80 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					2C45EA19067D84359C19AE46 = {
+						DevelopmentTeam = D24ENP83QQ;
+						ProvisioningStyle = Manual;
+					};
+				};
+			};
+			buildConfigurationList = 9F59BB885C05E150C8FFCB0B /* Build configuration list for PBXProject "AMSSimCardMenu" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = C43613C9E52E1162A5DE2EA7;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				750103F26D9E907D95A9CBD3 /* XCRemoteSwiftPackageReference "AMS-Icons" */,
+				221BC14186D35E547C9A5B53 /* XCLocalSwiftPackageReference "Core" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 3ABD1E9BDC5D63BDFAEEB8CB /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				2C45EA19067D84359C19AE46 /* AMSSimCardMenu */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		7EDEB5A776317E7A983A473F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E986F4B1F2C53B7B9C0D72AA /* AppIcon.icon in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		FF2578F03B77CC756A86640A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D7FF307545A764C805E6B8A9 /* AppDelegate.swift in Sources */,
+				7F17D6A61374C5B400EC7977 /* AppModel.swift in Sources */,
+				E6B6787AA1600172C10626E0 /* BalanceCodeView.swift in Sources */,
+				35418BDA23E1994DBFA792BC /* DevicesView.swift in Sources */,
+				38A2E3D99A1C1631F12EDAEC /* Diary.swift in Sources */,
+				D3E2997D5CF1D15BA2D0DF37 /* GraphsView.swift in Sources */,
+				CEDAAEFA70C07696FE506038 /* Guide.swift in Sources */,
+				8E6B8B1CFB7AA528B6719820 /* Icons.swift in Sources */,
+				A6153410F4FC97E15C2E47DC /* Keeper.swift in Sources */,
+				A1BA8EF27DD397D94C64FDF4 /* MessagesView.swift in Sources */,
+				3B940ACAADDD28DCD52F4A13 /* ModemClient.swift in Sources */,
+				C0828A25C66F36E2EA9A04A3 /* NewCardView.swift in Sources */,
+				B9E95E1E4424E3E499E54DB2 /* PanelView.swift in Sources */,
+				F06703FA081086746FABA275 /* PlacesMapView.swift in Sources */,
+				1695D6F4F2ABEA16E97EED28 /* SettingsView.swift in Sources */,
+				AAD8E0C59753A447E26EA877 /* Signs.swift in Sources */,
+				CA3E19E6533F6B1836405049 /* StatusItemController.swift in Sources */,
+				A6E3F92CAB27D807C87CF5A7 /* WindowView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		38909A4FA31F499435C98D8A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = D24ENP83QQ;
+				ENABLE_HARDENED_RUNTIME = NO;
+				INFOPLIST_FILE = App/Config/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.schabbauer.AMSSimCardMenu;
+				PRODUCT_NAME = "AMS SimCard Menu";
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		6DC14FD88F71399B1A161E42 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		AE94D2CC754AC4E6B20C434E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		C6C10DE3CEEC7C97B69498EC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = D24ENP83QQ;
+				ENABLE_HARDENED_RUNTIME = NO;
+				INFOPLIST_FILE = App/Config/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.schabbauer.AMSSimCardMenu;
+				PRODUCT_NAME = "AMS SimCard Menu";
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4E70B9CD9BF321EA25874E3F /* Build configuration list for PBXNativeTarget "AMSSimCardMenu" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C6C10DE3CEEC7C97B69498EC /* Debug */,
+				38909A4FA31F499435C98D8A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		9F59BB885C05E150C8FFCB0B /* Build configuration list for PBXProject "AMSSimCardMenu" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AE94D2CC754AC4E6B20C434E /* Debug */,
+				6DC14FD88F71399B1A161E42 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		221BC14186D35E547C9A5B53 /* XCLocalSwiftPackageReference "Core" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Core;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		750103F26D9E907D95A9CBD3 /* XCRemoteSwiftPackageReference "AMS-Icons" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/marsch124/AMS-Icons";
+			requirement = {
+				kind = revision;
+				revision = 5bbe4919d6de1383cb2516e2b5e13aa0dbcfa97e;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		20498A800EF0DC6BDE5A0DD2 /* SimCardCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SimCardCore;
+		};
+		84DED9878C4A9E4660ACA1CB /* AMSIcons */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 750103F26D9E907D95A9CBD3 /* XCRemoteSwiftPackageReference "AMS-Icons" */;
+			productName = AMSIcons;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = E285A959EB57D60EA6ED0C80 /* Project object */;
+}
