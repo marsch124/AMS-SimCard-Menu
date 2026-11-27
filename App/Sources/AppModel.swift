@@ -261,6 +261,7 @@ final class AppModel: ObservableObject {
             if fresh.loggedIn, lastMessagesLook.map({ moment.timeIntervalSince($0) >= Self.messagesEvery }) ?? true {
                 lastMessagesLook = moment
                 loadMessages(quiet: true)
+                loadDevices()
             }
         } else if work == .restarting || work == .turningOff {
             // Silence is what a restart looks like.

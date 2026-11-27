@@ -110,7 +110,7 @@ final class ModemAPITests: XCTestCase {
         """))
         XCTAssertEqual(list.count, 2)
         XCTAssertEqual(list[0], ConnectedDevice(name: "Kitchen iPad", mac: "AA:BB:CC:00:00:01", ip: "192.168.188.20"))
-        XCTAssertEqual(list[1].name, "Unknown")
+        XCTAssertEqual(list[1].name, "")
     }
 
     func testSetAnswersAndLogin() {

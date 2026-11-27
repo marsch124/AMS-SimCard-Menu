@@ -182,15 +182,28 @@ public struct ConnectedDevice: Equatable, Identifiable {
         guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return [] }
         let list = (object["lan_station_list"] ?? object["station_list"]) as? [[String: Any]]
             ?? (object["hostNameList"] ?? object["devices"]) as? [[String: Any]] ?? []
-        return list.compactMap { entry in
+        let all: [ConnectedDevice] = list.compactMap { entry in
             func s(_ keys: String...) -> String {
                 for k in keys { if let v = entry[k] as? String, !v.isEmpty { return v } }
                 return ""
             }
             let mac = s("mac_addr", "mac")
             guard !mac.isEmpty else { return nil }
-            let name = s("hostname", "hostName")
-            return ConnectedDevice(name: name.isEmpty ? "Unknown" : name, mac: mac, ip: s("ip_addr", "ip"))
+            // An empty name stays empty: the page says "No name".
+            return ConnectedDevice(name: s("hostname", "hostName"), mac: mac, ip: s("ip_addr", "ip"))
         }
+        // One device can be listed twice, once for each of its addresses (seen on the real modem, 27 Nov 2026):
+        // it is one device, shown once, with its plain address (the one with dots) when it has one.
+        var out: [ConnectedDevice] = []
+        for device in all {
+            let key = device.mac.lowercased()
+            if let index = out.firstIndex(where: { $0.mac.lowercased() == key }) {
+                if !out[index].ip.contains("."), device.ip.contains(".") { out[index].ip = device.ip }
+                if out[index].name.isEmpty { out[index].name = device.name }
+            } else {
+                out.append(device)
+            }
+        }
+        return out
     }
 }

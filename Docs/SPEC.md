@@ -98,7 +98,7 @@ Head card "Connected devices" with the count. Without a login: "Type the modem's
 
 ## Settings window
 
-460 by 580 points. Header: the tile, "AMS SimCard Menu", the version. Three tabs: "Settings", "How it works", "What's new" (the one in use in full colour). At the bottom of every tab: "Version 0.1 (1)", the pale "Quit AMS SimCard Menu" and the full blue "Done" (Escape).
+460 by 580 points. Header: the tile, "AMS SimCard Menu", the version. Three tabs: "Settings", "How it works", "What's new" (the one in use in full colour). At the bottom of every tab: "Version 0.1.1 (2)", the pale "Quit AMS SimCard Menu" and the full blue "Done" (Escape).
 
 Settings tab, top to bottom:
 
@@ -237,4 +237,11 @@ The modem's page scripts were read, but these things were not yet tried on the r
 
 ## Version history
 
-- 0.1 (1), 27 Nov 2026: first version. Everything above.
+- 0.1.1 (2), 27 Nov 2026: first version. Everything above.
+
+## 0.1.1 (build 2), 27 Nov 2026 — first look at the real modem
+
+- Proven on the real modem with the password: login (result "0"), `loginfo` "ok", the counts (`monthly_*` and `realtime_*` grew by the same 4.46 MB in the same minute), signal (`lte_rsrp` −113, `signalbar` 2), `simcard_roam` "Home", 45 text messages read (32 unread), `roam_setting_option` "on", `dial_mode` "auto_dial", `net_select` "NETWORK_auto", `wifi_cur_state` "1".
+- The modem gives NO battery level: `battery_vol_percent`, `battery_pers` and every other battery field are blank; only `battery_charging` "1". The Battery tile shows "Charging" with "the modem gives no level"; the battery graph stays empty; the battery-low notice cannot come.
+- `station_list` listed one device twice (same hardware address, two addresses). `ConnectedDevice.parse` now keeps one row per hardware address, with the address that has dots, and an empty name stays empty ("No name" on the page). The Devices tile counts that list once it is read (read once a minute with the messages), else `sta_count`.
+- Still not tried on the real modem: the four buttons, writing / deleting / marking messages, balance codes, changing Roaming or the network.

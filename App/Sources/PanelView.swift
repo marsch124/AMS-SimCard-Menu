@@ -141,7 +141,7 @@ struct PanelView: View {
                      id: "tileSignal") { model.showWindow(.graphs) }
                 tile("Battery", mark: .battery, hue: Palette.battery,
                      value: battery.map { "\($0) %" } ?? (r?.charging == true ? "Charging" : "\u{2013}"),
-                     small: battery != nil && r?.charging == true ? "charging" : "",
+                     small: battery != nil ? (r?.charging == true ? "charging" : "") : (r != nil ? "the modem gives no level" : ""),
                      id: "tileBattery") { model.showWindow(.graphs) }
             }
             HStack(spacing: 6) {
@@ -150,7 +150,8 @@ struct PanelView: View {
                      small: r?.connected == true && r?.upSpeed != nil ? "up \(Words.speed(r?.upSpeed))" : "",
                      id: "tileSpeed") { model.showWindow(.graphs) }
                 tile("Devices", mark: .devices, hue: Palette.devices,
-                     value: r?.devices.map { "\($0) connected" } ?? "\u{2013}",
+                     // The list, once read, and the count say the same: one number for one thing.
+                     value: (model.devicesReadAt != nil ? model.devices.count : r?.devices).map { "\($0) connected" } ?? "\u{2013}",
                      small: r?.wifiOn == false ? "Wi-Fi is off" : "",
                      id: "tileDevices") { model.showWindow(.devices) }
             }

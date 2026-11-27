@@ -242,6 +242,20 @@ final class RulesTests: XCTestCase {
         XCTAssertEqual(places[0].bytes, 3 * gb)
     }
 
+    // MARK: Devices
+
+    func testOneDeviceWithTwoAddressesIsShownOnce() {
+        let json = """
+        {"station_list":[{"hostname":"Blue phone","mac_addr":"02:00:00:00:00:04","ip_addr":"fe80::1"},
+         {"hostname":"Kitchen iPad","mac_addr":"02:00:00:00:00:03","ip_addr":"192.168.188.103"},
+         {"hostname":"Blue phone","mac_addr":"02:00:00:00:00:04","ip_addr":"192.168.188.104"},
+         {"hostname":"","mac_addr":"02:00:00:00:00:05","ip_addr":"192.168.188.105"}]}
+        """
+        let devices = ConnectedDevice.parse(Data(json.utf8))
+        XCTAssertEqual(devices.map(\.name), ["Blue phone", "Kitchen iPad", ""])
+        XCTAssertEqual(devices[0].ip, "192.168.188.104", "the address with dots is kept")
+    }
+
     // MARK: Words
 
     func testWords() {
