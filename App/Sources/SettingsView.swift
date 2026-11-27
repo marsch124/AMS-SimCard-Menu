@@ -132,7 +132,7 @@ struct SettingsView: View {
     private func hue(_ tab: Tab) -> Hue {
         switch tab {
         case .settings: return Palette.main
-        case .guide: return Hue(day: 0x6B7A12, night: 0xC5D86D, fill: 0x6B7A12, fillNight: 0x76861C)
+        case .guide: return GuideLook.hue
         case .news: return Hue(day: 0x9D2C8F, night: 0xE596DB, fill: 0x9D2C8F, fillNight: 0xA83C9A)
         }
     }
@@ -341,20 +341,10 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 7) {
                     Text(section.title).font(.headline).foregroundStyle(ink)
                     if section.menuBarMarks { GuideMenuBarMarks() }
-                    if let name = section.picture { GuidePicture(name: name, marks: section.marks) }
-                    VStack(alignment: .leading, spacing: 4) {
-                        ForEach(section.lines) { line in
-                            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                                if let n = line.n {
-                                    GuideNumber(n: n, size: 15)
-                                } else {
-                                    Text("\u{2013}").foregroundStyle(.secondary)
-                                }
-                                Text(line.text).fixedSize(horizontal: false, vertical: true)
-                            }
-                            .font(.callout)
-                        }
+                    if let name = section.picture {
+                        GuidePicture(name: name, marks: section.marks, open: { GuideViewer.show(section) })
                     }
+                    GuideLines(lines: section.lines)
                 }
             }
             VStack(alignment: .leading, spacing: 6) {

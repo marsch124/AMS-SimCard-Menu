@@ -46,6 +46,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
         let arguments = CommandLine.arguments
         // For checks: pictures of every screen with invented values, by day and by night.
         if let folder = value(after: "--snapshots") {
+            // 0.4.1: the guide's pictures are made at 3 pixels a point (--scale 3); everything else stays at 2.
+            if let scale = value(after: "--scale").flatMap(Double.init), scale >= 1, scale <= 4 { Snapshots.scale = CGFloat(scale) }
             Snapshots.write(to: URL(fileURLWithPath: folder))
             NSApp.terminate(nil)
             return
@@ -295,6 +297,9 @@ enum Checks {
 
 /// Pictures of every screen with invented values, for looking them over without the real menu bar.
 enum Snapshots {
+    /// Pixels a point.
+    static var scale: CGFloat = 2
+
     @MainActor
     static func write(to folder: URL) {
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -337,6 +342,15 @@ enum Snapshots {
             .padding(.horizontal, 12).padding(.vertical, 4)
             .background(dark ? Color(white: 0.2) : Color(white: 0.88)), folder.appendingPathComponent("menubar-\(tag).png"))
         }
+        // 0.4.1: the bigger view of How it works, for checking.
+        for (scheme, tag) in [(ColorScheme.light, "day"), (ColorScheme.dark, "night")] {
+            let back = scheme == .dark ? Color(white: 0.16) : Color(white: 0.96)
+            for name in ["graphs", "panel"] {
+                guard let section = Guide.howItWorks.first(where: { $0.picture == name }) else { continue }
+                save(GuideViewerView(section: section, zoom: 1.5).background(back).environment(\.colorScheme, scheme),
+                     folder.appendingPathComponent("guide-viewer-\(name)-\(tag).png"))
+            }
+        }
         save(Image(nsImage: TileArt.image(size: 256)), folder.appendingPathComponent("tile-256.png"))
     }
 
@@ -361,7 +375,7 @@ enum Snapshots {
     @MainActor
     private static func save<V: View>(_ view: V, _ url: URL) {
         let renderer = ImageRenderer(content: view)
-        renderer.scale = 2
+        renderer.scale = scale
         guard let image = renderer.nsImage, let tiff = image.tiffRepresentation,
               let bitmap = NSBitmapImageRep(data: tiff), let png = bitmap.representation(using: .png, properties: [:]) else { return }
         try? png.write(to: url)

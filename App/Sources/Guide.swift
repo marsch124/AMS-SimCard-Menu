@@ -191,6 +191,12 @@ enum Guide {
     ]
 
     static let whatsNew: [Release] = [
+        Release(version: "0.4.1", date: "27 Nov 2026", items: [
+            "Click a picture in How it works to see it bigger. Before: the pictures were as big as the page allowed (the window pages at about two thirds of their real size). Now: a click opens a window with that part, the picture 1.5 times as big as the real screen, its numbered circles and its lines.",
+            "Each picture says so itself: a small capsule \"Click to see it bigger\" in its corner, and the pointer turns into a hand over it.",
+            "The window has a blue Done button; Escape closes it too. A click on another picture shows that one instead.",
+            "The pictures are drawn sharper (3 pixels a point, were 2), so the bigger view stays crisp. When the Mac's screen is too small for 1.5 times, the picture shrinks to fit, never under half.",
+        ]),
         Release(version: "0.4", date: "27 Nov 2026", items: [
             "Settings: \"The package\" is now at the top, above \"The modem\", as you asked. Before: it was third, under the modem and the SIM card buttons.",
             "How it works is rebuilt so it can be read. Before: 27 parts of long paragraphs, one of them 14 paragraphs long. Now: 17 short parts, each with a few lines of one sentence.",

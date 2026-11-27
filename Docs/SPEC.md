@@ -1,4 +1,4 @@
-# AMS SimCard Menu 0.4 (build 7, 27 Nov 2026) - Specification
+# AMS SimCard Menu 0.4.1 (build 8, 27 Nov 2026) - Specification
 
 ## Purpose
 
@@ -100,7 +100,7 @@ Head card "Connected devices" with the count. Without a login: "Type the modem's
 
 ## Settings window
 
-460 by 580 points. Header: the tile, "AMS SimCard Menu", the version. Three tabs: "Settings", "How it works", "What's new" (the one in use in full colour). At the bottom of every tab: "Version 0.4 (7)", the pale "Quit AMS SimCard Menu" and the full blue "Done" (Escape).
+460 by 580 points. Header: the tile, "AMS SimCard Menu", the version. Three tabs: "Settings", "How it works", "What's new" (the one in use in full colour). At the bottom of every tab: "Version 0.4.1 (8)", the pale "Quit AMS SimCard Menu" and the full blue "Done" (Escape).
 
 Settings tab, top to bottom (since 0.4 "The package" is first; before, it was third, after "The modem" and "Changed the modem or the SIM card?"):
 
@@ -117,7 +117,7 @@ Settings tab, top to bottom (since 0.4 "The package" is first; before, it was th
 
 Only one copy of the app runs: the copy that started first stays, and opening the app again opens that copy's panel.
 
-How it works tab (rebuilt in 0.4, see the 0.4 section): 17 parts, each with a picture of the real screen and 3 to 7 short one-sentence lines, then "Signs in this app". The long detail is in this specification, not in the app. What's new: every version, newest first.
+How it works tab (rebuilt in 0.4, see the 0.4 section): 17 parts, each with a picture of the real screen and 3 to 7 short one-sentence lines, then "Signs in this app". Since 0.4.1 every picture can be clicked to see it bigger (see the 0.4.1 section). The long detail is in this specification, not in the app. What's new: every version, newest first.
 
 ## Rules and their figures (Core, `Core/Sources/SimCardCore`)
 
@@ -215,7 +215,9 @@ The app talks to the modem's own page at `http://<address>`, with the header `Re
 ## Checks from outside (for whoever maintains it)
 
 - `--snapshots <folder>`: pictures of every screen (the panel in nine states, the seven pages, Settings with its three tabs, the menu bar item in three looks, the tile) with invented values, by day and by night.
-- `Tools/guide-pictures.py` (0.4): takes the pictures of the app's own picture mode (`--snapshots <folder>`), crops the parts out and writes `App/Resources/Guide/guide-<name>-day.png` and `guide-<name>-night.png` for How it works, with invented values. Run it again after a screen changes, then rebuild the app.
+- `Tools/guide-pictures.py` (0.4): takes the pictures of the app's own picture mode (`--snapshots <folder>`), crops the parts out and writes `App/Resources/Guide/guide-<name>-day.png` and `guide-<name>-night.png` for How it works, with invented values. Run it again after a screen changes, then rebuild the app. Since 0.4.1 it runs the picture mode with `--scale 3` (`--snapshots <folder> --scale 3`), so the pictures are made at 3 pixels a point (before: 2) and stay sharp in the bigger view.
+- `--scale <n>` (0.4.1): only with `--snapshots`; the pixels a point of the pictures (2 without it; the guide script uses 3).
+- The picture mode also writes `guide-viewer-graphs-day.png`, `guide-viewer-graphs-night.png`, `guide-viewer-panel-day.png` and `guide-viewer-panel-night.png` (0.4.1): pictures of the "How it works" window of the bigger view, for checking it. They are not copied into the app.
 - `--right-menu-items`: prints the titles of the right-click menu.
 - `--check <host> --password <word>`: goes through every question and order against the pretend modem (`python3 Tools/fake-modem.py`, port 8188, password `test-password`); never touches the keychain, the real count or the real modem.
 - `--read [--modem <host>]`: prints what the app reads from the modem right now. Changes nothing.
@@ -289,6 +291,19 @@ The Mac does the translating with Apple's own translation; nothing is sent over 
 ### Not proven yet (0.4)
 The pictures were made with the app's own picture mode and invented values; they were not compared with the real modem's screens.
 
+## 0.4.1 (build 8), 27 Nov 2026 — Click a guide picture to see it bigger
+
+One ask from the owner (he said yes to it).
+
+Before: the pictures in Settings > How it works were small and could not be clicked; small words in them were hard to read. Now: every picture of the real screen can be clicked.
+- Each picture carries a small capsule in its bottom-right corner with the words "Click to see it bigger" (black with white words by day, white with black words by night). The pointer turns into a pointing hand over the picture.
+- A click opens a window "How it works" with that part: its title, the picture 1.5 times as big as the real screen (smaller when the Mac's screen is too small for that, never smaller than half), its numbered circles at the same places, and the part's short lines under it.
+- A blue "Done" button closes the window; Escape does too.
+- Opening another picture replaces the content of the window: there is only one such window.
+- The guide pictures are now made at 3 pixels a point (before: 2), so the bigger view stays sharp. `Tools/guide-pictures.py` runs the picture mode with the new option `--scale 3`; the picture mode itself stays at 2 without it.
+- The picture mode also writes `guide-viewer-graphs-day/night.png` and `guide-viewer-panel-day/night.png`, pictures of the new window, for checking.
+Nothing else changed.
+
 ## Not proven on the real modem yet
 
 (Updated in 0.2: see "Not proven on the real modem yet (0.2)" at the end of the 0.2 section. The battery lines below are out of date: see the 0.2 section.)
@@ -310,6 +325,7 @@ The modem's page scripts were read, but these things were not yet tried on the r
 
 - 0.1.1 (2), 27 Nov 2026: first version. Everything above.
 - 0.4 (7), 27 Nov 2026: The package first in Settings; How it works rebuilt (17 parts, a picture and short lines each).
+- 0.4.1 (8), 27 Nov 2026: Every picture in How it works can be clicked to see it bigger (window at 1.5 times, Done / Escape); guide pictures at 3 pixels a point (`--scale 3`).
 
 ## 0.1.1 (build 2), 27 Nov 2026 — first look at the real modem
 
