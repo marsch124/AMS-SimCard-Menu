@@ -101,11 +101,23 @@ final class AppModel: ObservableObject {
     /// The modem connects by itself after it starts (its own setting; the app keeps it as it is).
     var autoDial: Bool?
 
-    // Your settings.
-    @Published var modemAddress: String { didSet { store.set(modemAddress, forKey: "modemAddress"); if Self.checkHost == nil { client.host = modemAddress } } }
-    @Published var switches: NoticeSwitches { didSet { saveSwitches() } }
-    @Published var reconnectOn: Bool { didSet { store.set(reconnectOn, forKey: "reconnectOn") } }
-    @Published var placesOn: Bool { didSet { store.set(placesOn, forKey: "placesOn"); placeKeeper?.set(on: placesOn) } }
+    // Your settings. A model with invented values (pictures) never writes them: `live` guards every one.
+    @Published var modemAddress: String {
+        didSet {
+            guard live else { return }
+            store.set(modemAddress, forKey: "modemAddress")
+            if Self.checkHost == nil { client.host = modemAddress }
+        }
+    }
+    @Published var switches: NoticeSwitches { didSet { if live { saveSwitches() } } }
+    @Published var reconnectOn: Bool { didSet { if live { store.set(reconnectOn, forKey: "reconnectOn") } } }
+    @Published var placesOn: Bool {
+        didSet {
+            guard live else { return }
+            store.set(placesOn, forKey: "placesOn")
+            placeKeeper?.set(on: placesOn)
+        }
+    }
 
     /// The panel or the window is open: the app reads more often.
     var panelOpen = false { didSet { if panelOpen != oldValue { retime(); if panelOpen { readNow() } } } }
