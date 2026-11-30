@@ -1,4 +1,4 @@
-# AMS SimCard Menu 0.4.1 (build 8, 27 Nov 2026) - Specification
+# AMS SimCard Menu 0.4.2 (build 9, 30 Nov 2026) - Specification
 
 ## Purpose
 
@@ -30,7 +30,7 @@ Grey words: "The modem does not answer" (no answer, or no reading yet) and "Mobi
 
 Resting the pointer on the item says, line by line (`Words.hover`): the reasons or the grey words; when the internet is up, the network and bars ("4G · 3 bars"); "Battery 78 %" (", charging" when it is); "Data left 41.2 GB" (or "Data used …" when no size is set); and "Day 16 of 28 · 3.4 GB a day". With nothing known the words are "AMS SimCard Menu". The item is redrawn only when its look changes; the words follow every reading.
 
-A click opens the panel (a popover under the item). A right click or control-click shows the short menu: "Open the SimCard window", "Read the modem now", and (after a separator) "Settings…".
+A click opens the panel (a popover under the item). A right click or control-click shows the short menu: "Open the SimCard window", "Read the modem now", then (after a separator) "Settings…", then (after another separator) "Quit AMS SimCard Menu" (accessibility id `simCardMenuRightQuit`, calls `NSApp.terminate`; since 0.4.2, before: 3 entries). `StatusItemController.rightMenuTitles` lists the four titles in order.
 
 ## The panel
 
@@ -100,7 +100,7 @@ Head card "Connected devices" with the count. Without a login: "Type the modem's
 
 ## Settings window
 
-460 by 580 points. Header: the tile, "AMS SimCard Menu", the version. Three tabs: "Settings", "How it works", "What's new" (the one in use in full colour). At the bottom of every tab: "Version 0.4.1 (8)", the pale "Quit AMS SimCard Menu" and the full blue "Done" (Escape).
+460 by 580 points. Header: the tile, "AMS SimCard Menu", the version. Three tabs: "Settings", "How it works", "What's new" (the one in use in full colour). At the bottom of every tab: "Version 0.4.2 (9)", the pale "Quit AMS SimCard Menu" and the full blue "Done" (Escape).
 
 Settings tab, top to bottom (since 0.4 "The package" is first; before, it was third, after "The modem" and "Changed the modem or the SIM card?"):
 
@@ -218,7 +218,7 @@ The app talks to the modem's own page at `http://<address>`, with the header `Re
 - `Tools/guide-pictures.py` (0.4): takes the pictures of the app's own picture mode (`--snapshots <folder>`), crops the parts out and writes `App/Resources/Guide/guide-<name>-day.png` and `guide-<name>-night.png` for How it works, with invented values. Run it again after a screen changes, then rebuild the app. Since 0.4.1 it runs the picture mode with `--scale 3` (`--snapshots <folder> --scale 3`), so the pictures are made at 3 pixels a point (before: 2) and stay sharp in the bigger view.
 - `--scale <n>` (0.4.1): only with `--snapshots`; the pixels a point of the pictures (2 without it; the guide script uses 3).
 - The picture mode also writes `guide-viewer-graphs-day.png`, `guide-viewer-graphs-night.png`, `guide-viewer-panel-day.png` and `guide-viewer-panel-night.png` (0.4.1): pictures of the "How it works" window of the bigger view, for checking it. They are not copied into the app.
-- `--right-menu-items`: prints the titles of the right-click menu.
+- `--right-menu-items`: prints the titles of the right-click menu (four lines since 0.4.2: the last is "Quit AMS SimCard Menu"; the separators are not printed).
 - `--check <host> --password <word>`: goes through every question and order against the pretend modem (`python3 Tools/fake-modem.py`, port 8188, password `test-password`); never touches the keychain, the real count or the real modem.
 - `--read [--modem <host>]`: prints what the app reads from the modem right now. Changes nothing.
 - `--refresh`: tells the running copy to read the modem now.
@@ -291,6 +291,10 @@ The Mac does the translating with Apple's own translation; nothing is sent over 
 ### Not proven yet (0.4)
 The pictures were made with the app's own picture mode and invented values; they were not compared with the real modem's screens.
 
+## 0.4.2 (build 9), 30 Nov 2026 — Quit in the right-click menu
+
+The owner asked that every menu bar app's right-click menu ends in a separator and "Quit <app name>". Before: 3 entries (Open the SimCard window, Read the modem now, Settings…) with one separator before Settings; Quit was only in Settings. Now: Open the SimCard window, Read the modem now, separator, Settings…, separator, Quit AMS SimCard Menu. Quit calls `NSApp.terminate(nil)`, the same as the Quit in Settings (a polite stop: exit 0, the keeper does not open the app again). Guide: the first part's last line names the four entries. What's new: new 0.4.2 entry. No Core change, no new test.
+
 ## 0.4.1 (build 8), 27 Nov 2026 — Click a guide picture to see it bigger
 
 One ask from the owner (he said yes to it).
@@ -325,6 +329,7 @@ The modem's page scripts were read, but these things were not yet tried on the r
 
 - 0.1.1 (2), 27 Nov 2026: first version. Everything above.
 - 0.4 (7), 27 Nov 2026: The package first in Settings; How it works rebuilt (17 parts, a picture and short lines each).
+- 0.4.2 (9), 30 Nov 2026: The right-click menu ends in a separator and "Quit AMS SimCard Menu" (was 3 entries, now 5 lines with 2 separators). How it works names it in the first part.
 - 0.4.1 (8), 27 Nov 2026: Every picture in How it works can be clicked to see it bigger (window at 1.5 times, Done / Escape); guide pictures at 3 pixels a point (`--scale 3`).
 
 ## 0.1.1 (build 2), 27 Nov 2026 — first look at the real modem

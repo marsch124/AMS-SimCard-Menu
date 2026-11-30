@@ -31,7 +31,7 @@ enum Guide {
             L("Golden yellow: something needs you. Rest the pointer on it to read what."),
             L("Grey: no mobile internet, or the modem does not answer."),
             L("A lightning bolt in the card: the modem is charging."),
-            L("Click it for the panel. Right-click it for a short menu."),
+            L("Click it for the panel. Right-click it for a short menu: open the window, read the modem, Settings, Quit."),
         ]),
         GuideSection(title: "The panel", picture: "panel",
                      marks: [GuideMark(1, 12, 44), GuideMark(2, 12, 175), GuideMark(3, 12, 299), GuideMark(4, 12, 389), GuideMark(5, 274, 24)],
@@ -191,6 +191,10 @@ enum Guide {
     ]
 
     static let whatsNew: [Release] = [
+        Release(version: "0.4.2", date: "30 Nov 2026", items: [
+            "Quit is now in the right-click menu of the SIM card. Before: the menu had 3 entries (Open the SimCard window, Read the modem now, Settings\u{2026}) and you could only quit from Settings. Now: it has 5 lines: Open the SimCard window, Read the modem now, a thin line, Settings\u{2026}, a thin line and Quit AMS SimCard Menu.",
+            "It works like in the other menu bar apps: the same last line, the same word. Quit in Settings stays.",
+        ]),
         Release(version: "0.4.1", date: "27 Nov 2026", items: [
             "Click a picture in How it works to see it bigger. Before: the pictures were as big as the page allowed (the window pages at about two thirds of their real size). Now: a click opens a window with that part, the picture 1.5 times as big as the real screen, its numbered circles and its lines.",
             "Each picture says so itself: a small capsule \"Click to see it bigger\" in its corner, and the pointer turns into a hand over it.",

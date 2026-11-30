@@ -129,8 +129,8 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         item.menu = nil
     }
 
-    /// Titles of the right-click menu, in order (a separator between the second and the third).
-    static let rightMenuTitles = ["Open the SimCard window", "Read the modem now", "Settings\u{2026}"]
+    /// Titles of the right-click menu, in order (a separator between the second and the third, and another before the last).
+    static let rightMenuTitles = ["Open the SimCard window", "Read the modem now", "Settings\u{2026}", "Quit AMS SimCard Menu"]
 
     private func makeMenu() -> NSMenu {
         let menu = NSMenu()
@@ -141,7 +141,10 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         refresh.setAccessibilityIdentifier("simCardMenuRightRefresh")
         let settings = NSMenuItem(title: t[2], action: #selector(rightSettings), keyEquivalent: "")
         settings.setAccessibilityIdentifier("simCardMenuRightSettings")
-        for entry in [open, refresh, .separator(), settings] {
+        // 0.4.2: every menu bar app's right-click menu ends in a separator and Quit.
+        let quit = NSMenuItem(title: t[3], action: #selector(rightQuit), keyEquivalent: "")
+        quit.setAccessibilityIdentifier("simCardMenuRightQuit")
+        for entry in [open, refresh, .separator(), settings, .separator(), quit] {
             entry.target = self
             menu.addItem(entry)
         }
@@ -151,6 +154,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     @objc private func rightOpen() { model.showWindow(.graphs) }
     @objc private func rightRefresh() { model.readNow() }
     @objc private func rightSettings() { openSettingsAction() }
+    @objc private func rightQuit() { NSApp.terminate(nil) }
 
     /// Opens the panel if it is not open (0.3: the app opened again, e.g. by Deck Mate's SIM key).
     func show() {
