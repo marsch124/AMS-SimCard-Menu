@@ -10,8 +10,8 @@ enum LoginItem {
     static func checkAtStart() -> String {
         let store = UserDefaults.standard
         let status = SMAppService.mainApp.status
-        // The first start with this check: what is set now is what you asked for.
-        if store.object(forKey: wantedKey) == nil { store.set(status == .enabled, forKey: wantedKey) }
+        // The first start with this check: Open at login is ON unless you have said otherwise (0.4.3).
+        if store.object(forKey: wantedKey) == nil { store.set(true, forKey: wantedKey); KeeperJob.writeFile() }
         guard store.bool(forKey: wantedKey) else { return "open at login: off" }
         switch status {
         case .enabled: return "open at login: on"

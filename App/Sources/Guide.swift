@@ -191,6 +191,10 @@ enum Guide {
     ]
 
     static let whatsNew: [Release] = [
+        Release(version: "0.4.3", date: "4 Dec 2026", items: [
+            "Open at login is now ON from the first start. Before: it started off, so the app did not open when the Mac started unless you switched it on in Settings (it had not started for you after a restart). Now: it is on by itself the first time this version opens, the app opens at every start and the keeper brings it back if it stops.",
+            "If you switch it off in Settings, it stays off. Nothing else changed.",
+        ]),
         Release(version: "0.4.2", date: "30 Nov 2026", items: [
             "Quit is now in the right-click menu of the SIM card. Before: the menu had 3 entries (Open the SimCard window, Read the modem now, Settings\u{2026}) and you could only quit from Settings. Now: it has 5 lines: Open the SimCard window, Read the modem now, a thin line, Settings\u{2026}, a thin line and Quit AMS SimCard Menu.",
             "It works like in the other menu bar apps: the same last line, the same word. Quit in Settings stays.",

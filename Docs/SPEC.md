@@ -1,4 +1,4 @@
-# AMS SimCard Menu 0.4.2 (build 9, 30 Nov 2026) - Specification
+# AMS SimCard Menu 0.4.3 (build 10, 4 Dec 2026) - Specification
 
 ## Purpose
 
@@ -100,7 +100,7 @@ Head card "Connected devices" with the count. Without a login: "Type the modem's
 
 ## Settings window
 
-460 by 580 points. Header: the tile, "AMS SimCard Menu", the version. Three tabs: "Settings", "How it works", "What's new" (the one in use in full colour). At the bottom of every tab: "Version 0.4.2 (9)", the pale "Quit AMS SimCard Menu" and the full blue "Done" (Escape).
+460 by 580 points. Header: the tile, "AMS SimCard Menu", the version. Three tabs: "Settings", "How it works", "What's new" (the one in use in full colour). At the bottom of every tab: "Version 0.4.3 (10)", the pale "Quit AMS SimCard Menu" and the full blue "Done" (Escape).
 
 Settings tab, top to bottom (since 0.4 "The package" is first; before, it was third, after "The modem" and "Changed the modem or the SIM card?"):
 
@@ -113,7 +113,7 @@ Settings tab, top to bottom (since 0.4 "The package" is first; before, it was th
 - PARAGON: "New card day as a task" (on at first; the data blue).
 - Places: "Note places" (off at first), the Mac's Location state in words.
 - The SIM card's network (only when logged in): "Allow roaming (using the card outside its own country)"; "Network" with "Automatic", "4G only", "3G only" (the full-colour one is the modem's choice now; changing it takes the internet away for a few seconds). Both are the modem's own settings, read when Settings opens.
-- Open at login (off at first): puts the app in the Mac's login list and writes the keeper's start order; off removes both. While it is on, the keeper also opens the app again after an unexpected stop, not after Quit.
+- Open at login (on at first since 0.4.3; off before): the first start with no saved answer sets it on; puts the app in the Mac's login list and writes the keeper's start order; off removes both. While it is on, the keeper also opens the app again after an unexpected stop, not after Quit.
 
 Only one copy of the app runs: the copy that started first stays, and opening the app again opens that copy's panel.
 
@@ -160,7 +160,7 @@ At first start the item is placed 213 points from the right edge (`home`). A sav
 
 ### Keeper (`Keeper`)
 
-"Open at login" uses the keeper, a LaunchAgent `com.schabbauer.AMSSimCardMenu.keeper` (`RunAtLoad`, `KeepAlive` only after an unexpected stop, not after Quit; `LimitLoadToSessionType` Aqua). The switch also registers the app in the Mac's own login list (`SMAppService.mainApp`). A copy opened by hand gives way to the keeper while the switch is on and the app sits in an Applications folder; `--plain` never hands over. `Tools/install.sh` does not switch "Open at login" on.
+"Open at login" uses the keeper, a LaunchAgent `com.schabbauer.AMSSimCardMenu.keeper` (`RunAtLoad`, `KeepAlive` only after an unexpected stop, not after Quit; `LimitLoadToSessionType` Aqua). The switch also registers the app in the Mac's own login list (`SMAppService.mainApp`). A copy opened by hand gives way to the keeper while the switch is on and the app sits in an Applications folder; `--plain` never hands over. Since 0.4.3 the first start switches it on (an answer already saved, on or off, is kept).
 
 ## Colours
 
@@ -327,6 +327,7 @@ The modem's page scripts were read, but these things were not yet tried on the r
 
 ## Version history
 
+- 0.4.3 (10), 4 Dec 2026: "Open at login" is on from the first start (was off; the app did not open after a restart). A saved answer is kept.
 - 0.1.1 (2), 27 Nov 2026: first version. Everything above.
 - 0.4 (7), 27 Nov 2026: The package first in Settings; How it works rebuilt (17 parts, a picture and short lines each).
 - 0.4.2 (9), 30 Nov 2026: The right-click menu ends in a separator and "Quit AMS SimCard Menu" (was 3 entries, now 5 lines with 2 separators). How it works names it in the first part.
@@ -422,3 +423,7 @@ Proven on the real modem (read only): the operator's text forms above, the figur
 - "Needs you" was amber `#B45309`, nearly the devices' orange `#C2570C` by day: now golden yellow `#9A7000` / night `#FFC933` (fills `#A87B00` / `#B08400`). The menu bar mark, the notes in the panel and every amber word follow.
 - The Price tile was wine red, too close to the danger red: now mustard `#7A6008`. The five tiles on the New card page (blue, olive, plum, slate, mustard) only tell the tiles apart; one sign says so.
 - The PARAGON block in Settings was slate grey, which also means "off": now the data blue.
+
+## 0.4.3 (build 10), 4 Dec 2026 — Open at login on by default
+
+The owner found the app did not open at computer start. Cause: `LoginItem.checkAtStart` saved "what is set now" (off) on the first start. Now: with no saved answer it saves on and writes the keeper's start order; the Mac login list entry is registered in the same start by the existing check. A saved answer is never changed. Guide: no part changed. What's new: 0.4.3 entry. No Core change, no new test.
